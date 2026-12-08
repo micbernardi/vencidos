@@ -28,8 +28,27 @@ button{font:inherit;cursor:pointer}
 .hdr .seg{background:transparent;border-color:rgba(255,255,255,.22)}
 .hdr .seg button{background:transparent;color:#A9BCCB}
 .hdr .seg button.on{background:rgba(255,255,255,.14);color:#fff}
-#btnCnpj{min-width:170px;position:relative;overflow:hidden;text-align:center;white-space:nowrap}
-#btnCnpj .bar2{position:absolute;left:0;bottom:0;height:3px;background:#7FB3D1;transition:width .3s}
+#btnArq .n{display:inline-block;min-width:18px;padding:0 5px;margin-left:6px;border-radius:9px;background:rgba(255,255,255,.16);font-size:11.5px;font-weight:600}
+#btnArq.warn{border-color:#E0A84A;color:#F3C98A}
+#dlgGd{max-width:none;width:min(480px,94vw);padding:18px 20px 16px}
+#dlgGd::backdrop{background:rgba(22,53,77,.35)}
+#gdList label.ms-opt{display:flex;margin:0;font-size:13px;color:var(--txt)}
+#gdList input{width:auto;flex:0 0 auto}
+#gdList{max-height:50vh;overflow:auto;border-top:1px solid var(--line2);border-bottom:1px solid var(--line2);margin:10px 0;padding:4px 0}
+#dlgArq{max-width:none;width:min(760px,94vw);padding:18px 20px 16px}
+#dlgArq::backdrop{background:rgba(22,53,77,.35)}
+.arq-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.arq-h b{font-size:16px;color:var(--ink)}
+.arq-it{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line2)}
+.arq-st{flex:0 0 22px;height:22px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;background:var(--pos-soft);color:var(--pos);margin-top:1px}
+.arq-it.off .arq-st{background:var(--soft);color:var(--mut)}
+.arq-it.off .arq-t{color:var(--mut)}
+.arq-b{flex:1;min-width:0;line-height:1.45}
+.arq-t{font-weight:600}
+.arq-f{font-size:12.5px;color:var(--ink2);font-weight:500;overflow-wrap:anywhere;margin-top:2px}
+.arq-ref{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut)}
+.arq-ref input{border:1px solid var(--line);border-radius:6px;padding:3px 7px;font:inherit;font-size:12.5px}
+.arq-it .btn{padding:4px 10px;font-size:12px;flex-shrink:0}
 .sp{flex:1}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 12px;color:var(--txt);font-size:13px}
 .btn:hover{background:var(--soft)}
@@ -86,6 +105,7 @@ button{font:inherit;cursor:pointer}
 .vsug .mini{display:block}
 .st{display:inline-block;font-size:12px;font-weight:600;white-space:nowrap}
 .st::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;vertical-align:1px;background:currentColor}
+.lst .st{white-space:normal;line-height:1.3}
 .st.uf{color:var(--pos)}.st.cid{color:#0F5E37}.st.ouf{color:#9A6512}.st.org{color:var(--acc)}.st.sem{color:var(--neg)}.st.nd{color:var(--mut)}
 tbody tr.row.open td{background:#E3ECF2;border-bottom-color:#C9D6E0}
 tbody tr.row.open td:first-child{box-shadow:inset 3px 0 0 var(--ink)}
@@ -100,7 +120,7 @@ tr.cand.last td,tr.apr.last td{border-bottom:1px solid #B9C8D4}
 tr.cand-h td{font-size:11.5px;color:var(--ink);font-weight:600;padding:6px 12px 5px 30px}
 tr.cand-h td.r{padding-right:12px}
 .tm{display:inline-flex;gap:3px;vertical-align:middle}
-.tmc{display:inline-flex;flex-direction:column;align-items:center;min-width:44px;padding:2px 5px;border-radius:4px;background:#E9EEF2;color:#97A3AF;font-size:11.5px;line-height:1.15}
+.tmc{display:inline-flex;flex-direction:column;align-items:center;min-width:36px;padding:2px 5px;border-radius:4px;background:#E9EEF2;color:#97A3AF;font-size:11.5px;line-height:1.15}
 .tmc i{font-style:normal;font-size:10px}
 .tmc.on{background:var(--pos-soft);color:var(--pos);font-weight:600}
 .tmt{margin-left:6px;white-space:nowrap}
@@ -205,11 +225,10 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:6px;padding:7
 </head>
 <body>
 <div class="hdr"><div class="hdr-in">
-  <div class="brand">Rede São João <small id="meta">Acompanhamento de lojas · sell-in</small></div>
+  <div class="brand">Rede São João <small id="meta">Acompanhamento de lojas · sell-out</small></div>
+  <div class="seg" id="srcSeg" title="Fonte dos números da aba Lojas" style="display:none"><button data-src="SJ">Venda SJ</button><button data-src="IQ">IQVIA</button></div>
   <div class="seg" id="metricSeg" title="Alternar entre valores (R$, PPP) e unidades"><button data-metric="PPP">R$</button><button data-metric="UN">un</button></div>
-  <button class="btn" id="btnCnpj" disabled title="Busca endereço, razão social e data de abertura das lojas nos dados públicos da Receita (CNPJ)">Endereços (Receita)</button>
-  <label class="btn" id="btnBase" for="file" title="Base de lojas da rede (Cód. · Loja · CNPJ · endereço): dá o número de cada loja e cruza os vencimentos pelo código da filial">Base de lojas</label>
-  <button class="btn" id="btnCfg" title="Rótulos do período">Mês de referência</button>
+  <button class="btn" id="btnArq" title="Ver quais planilhas estão carregadas">Arquivos<span class="n" id="arqN">0</span></button>
   <label class="btn pri" for="file">Carregar planilhas</label>
   <input type="file" id="file" accept=".xlsx,.xlsm,.xls,.csv" multiple hidden>
 </div></div>
@@ -217,14 +236,18 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:6px;padding:7
 <div class="wrap" id="app"></div>
 <div class="toast" id="toast"></div>
 
-<dialog id="dlg">
-  <b>Mês de referência da extração</b>
-  <p class="mini" style="margin:6px 0 0">O arquivo do BI não traz o mês. Informe o último mês fechado (a coluna "Mês" do BI) e todos os períodos são montados a partir dele.</p>
-  <label>Último mês fechado</label><input id="cfgRef" type="month">
-  <div id="cfgPrev" class="mini" style="margin-top:10px;line-height:1.7"></div>
-  <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
-    <button class="btn" id="cfgCancel">Cancelar</button><button class="btn pri" id="cfgOk">Salvar</button>
-  </div>
+<dialog id="dlgGd">
+  <b style="font-size:16px;color:var(--ink)">Exportar por setor</b>
+  <div class="mini" style="margin-top:4px">Escolha de quais distritais sai um arquivo para cada setor. A escolha fica salva.</div>
+  <div class="ms-act" style="margin-top:10px"><button id="gdAll">Marcar todas</button><button id="gdNone">Limpar</button></div>
+  <div id="gdList"></div>
+  <div style="display:flex;gap:8px;justify-content:flex-end"><button class="btn" id="gdCancel">Cancelar</button><button class="btn pri" id="gdOk">Exportar</button></div>
+</dialog>
+<dialog id="dlgArq">
+  <div class="arq-h"><b>Arquivos carregados</b><span class="sp"></span><button class="btn pri" id="arqLoad">Carregar planilhas</button><button class="btn" id="arqClose">Fechar</button></div>
+  <div class="mini" style="margin-bottom:8px">O agente reconhece cada planilha sozinho. Carregar de novo uma planilha do mesmo tipo substitui a anterior. Tudo fica salvo neste navegador.</div>
+  <div id="arqList"></div>
+  <div id="arqRec"></div>
 </dialog>
 
 <script>
@@ -249,8 +272,9 @@ S.hl='ytd';
 const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
 function periodos(ref){ const [y,m]=ref.split('-').map(Number); const lab=(yy,mm)=>{ const d=new Date(yy,mm-1,1); return MES[d.getMonth()]+'/'+String(d.getFullYear()).slice(2); };
   const mes=lab(y,m);
-  return { ytdR:'jan–'+mes, matR:lab(y,m-11)+'–'+mes, triR:lab(y,m-2)+'–'+mes, mes, aberto:lab(y,m+1) }; }
+  return { ref, ytdR:'jan–'+mes, matR:lab(y,m-11)+'–'+mes, triR:lab(y,m-2)+'–'+mes, mes, aberto:lab(y,m+1) }; }
 let P=periodos(S.cfg.ref);
+S.D={IQ:{data:{},models:{}},SJ:{data:{},models:{}}}; S.src='IQ'; S.data=S.D.IQ.data; S.models=S.D.IQ.models;
 try{ S.cache = JSON.parse(localStorage.getItem('sj_cnpj')||'{}'); }catch(e){ S.cache={}; }
 
 const M = ['matpp','mat','ytdpp','ytd','tripy','tripp','tri','mespy','mespp','mes','aberto'];
@@ -278,7 +302,7 @@ const dcell = (cur,prev) => { const d=(cur||0)-(prev||0);
   return `<div class="dc" title="período de comparação: ${prev?fmtR(prev):'sem venda'}"><span class="df ${d>0?'pos':d<0?'neg':''}">${fmtDiff(d)}</span>${pill(growth(cur,prev),'pill sm')}</div>`; };
 const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cnpjFmt = c => c.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/,'$1.$2.$3/$4-$5');
-const nome = s => (s||'').replace(/^\d+\s*-\s*/,'').trim();
+const nome = s => (s||'').replace(/^\d+\s*-?\s*/,'').trim();
 const titulo = s => (s||'').toLowerCase().replace(/(^|\s|-)\S/g,t=>t.toUpperCase()).replace(/\bD([aeo]s?)\b/g,(m,p)=>'d'+p);
 function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove('on'),2600); }
 function sum(arr, k){ let s=0, c=0; for(const r of arr){ const v=r[k]; if(v!=null){ s+=v; c+=v; } } return s; }
@@ -293,24 +317,35 @@ const idb = {
 
 /* ========= leitura do BI ========= */
 document.getElementById('file').addEventListener('change', async e => {
-  const files=[...e.target.files]; if(!files.length) return;
+  const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
   toast('Lendo '+files.length+' arquivo(s)…');
   const got={};
-  for(const f of files){ try{ const r=await parseFile(f);
+  let sjNovo=false, iqmNovo=false;
+  for(const f of files){ try{ let r;
+      if(f.size>15e6 && /\.xlsx$/i.test(f.name)){ try{ r={metric:'SJ',agg:await lerVendaSJ(f)}; }catch(e1){ if(e1.message!=='NAO_SJ') throw e1; toast('Lendo '+f.name+'…'); r=await parseFile(f); } }
+      else r=await parseFile(f);
+      if(r.metric==='SJ'){ SJ.agg=r.agg; SJ.pn=null; SJ.fileName=f.name; SJ.loadedAt=new Date().toLocaleString('pt-BR'); sjNovo=true; try{ await idb.set('sjagg',{agg:SJ.agg,fileName:SJ.fileName,loadedAt:SJ.loadedAt}); }catch(e2){ console.warn(e2); }
+        const rf=sjRef(SJ.agg); toast(`Venda da rede: ${Object.keys(SJ.agg.lojas).length} lojas · ${MES[SJ.agg.minYm%12]}/${String(Math.floor(SJ.agg.minYm/12)).slice(2)} a ${rf.ate}`); continue; }
+      if(r.metric==='PARADO'){ V.parado=r.rows; V.paradoFile=f.name; V.paradoAt=new Date().toLocaleString('pt-BR'); V.res=null; if(V.fonte==='venc') V.fonte='ambos'; S.tab='parado'; try{ await idb.set('parado',{rows:V.parado,fileName:f.name,loadedAt:V.paradoAt}); }catch(e2){} toast(`Estoque sem giro 90 dias: ${r.rows.length.toLocaleString('pt-BR')} itens em loja`); continue; }
+      if(r.metric==='ESTQ'){ V.estq=r.rows; V.estqFile=f.name; V.estqAt=new Date().toLocaleString('pt-BR'); V.res=null; iqmNovo=true; try{ await idb.set('estq',{rows:V.estq,fileName:f.name,loadedAt:V.estqAt}); }catch(e2){ console.warn(e2); }
+        toast(`Estoque por loja: ${new Set(r.rows.map(x=>x.cnpj)).size} lojas · ${new Set(r.rows.map(x=>x.prod)).size} produtos`); continue; }
+      if(r.metric==='IQM'){ HM=Object.assign(r.hm,{fileName:f.name,loadedAt:new Date().toLocaleString('pt-BR')}); _hIdx=null; V.res=null; iqmNovo=true;
+        S.cfg={ref:ymStr(HM.ref)}; try{ localStorage.setItem('sj_cfg',JSON.stringify(S.cfg)); }catch(e2){} try{ await idb.set('iqm',HM); }catch(e2){ console.warn(e2); }
+        toast(`IQVIA mês a mês: ${HM.lojas} lojas · ${ymLab(HM.minYm)} a ${ymLab(HM.ref)}${HM.aberto?' + '+ymLab(HM.maxYm)+' parcial':''} · mês de referência: ${ymLab(HM.ref)}`); continue; }
+      if(r.metric==='COB'){ V.cob=r.rows; V.cobFile=f.name; V.cobAt=new Date().toLocaleString('pt-BR'); try{ await idb.set('cob',{rows:V.cob,fileName:f.name,loadedAt:V.cobAt}); }catch(e2){} toast(`Estoque da rede: ${r.rows.length} produtos`); continue; }
       if(r.metric==='BASE'){ setBase(r.rows,f.name); try{ await idb.set('base',{rows:B.rows,fileName:B.fileName,loadedAt:B.loadedAt}); }catch(e2){} toast(`Base de lojas: ${B.rows.length} lojas · ${baseMatchBI()} casadas com o BI`); continue; }
       if(r.metric==='VENC'){ V.rows=r.rows; V.fileName=f.name; V.loadedAt=new Date().toLocaleString('pt-BR'); V.res=null; S.tab='venc'; try{ await idb.set('venc',{rows:V.rows,fileName:V.fileName,loadedAt:V.loadedAt}); }catch(e2){} toast(`Vencimentos: ${r.rows.length} itens carregados`); continue; }
       if(!got[r.metric]) got[r.metric]={rows:[],names:[]}; got[r.metric].rows=got[r.metric].rows.concat(r.rows); got[r.metric].names.push(f.name); }catch(err){ console.error(err); toast('Falha ao ler '+f.name+': '+err.message); } }
   const ms=Object.keys(got).filter(m=>got[m].rows.length);
-  if(!ms.length){ if(V.rows.length||B.rows.length){ V.res=null; render(); e.target.value=''; return; } toast('Nenhuma linha reconhecida'); return; }
   V.res=null;
-  const when=new Date().toLocaleString('pt-BR');
-  for(const m of ms){ S.data[m]={rows:got[m].rows,fileName:got[m].names.join(', '),loadedAt:when}; S.models[m]=buildModel(got[m].rows); }
-  if(!S.data[S.metric]) S.metric=ms[0];
-  activate(S.metric); render();
-  try{ await idb.set('data2',S.data); }catch(err){ console.warn('idb',err); }
-  toast(ms.map(m=>(m==='UN'?'Unidades':'R$ (PPP)')+': '+S.models[m].lojas.size+' lojas').join(' · '));
+  if(ms.length){ const when=new Date().toLocaleString('pt-BR'); const iq=S.D.IQ;
+    for(const m of ms){ iq.data[m]={rows:got[m].rows,fileName:got[m].names.join(', '),loadedAt:when}; iq.models[m]=buildModel(got[m].rows); }
+    try{ await idb.set('data2',iq.data); }catch(err){ console.warn('idb',err); } }
+  if(SJ.agg&&(sjNovo||ms.length)) rebuildSJ();
+  setSrc(SJ.agg?'SJ':'IQ'); render();
+  if(ms.length) toast('IQVIA · '+ms.map(m=>(m==='UN'?'Unidades':'R$ (PPP)')+': '+S.D.IQ.models[m].lojas.size+' lojas').join(' · ')+(SJ.agg?' · usado para PV/GD da venda da rede':''));
+  if(!ms.length&&!sjNovo&&!iqmNovo&&!V.rows.length&&!V.parado.length&&!V.cob.length&&!B.rows.length){ toast('Nenhuma linha reconhecida'); }
   runCnpj(false);
-  e.target.value='';
 });
 
 function parseFile(file){
@@ -319,9 +354,18 @@ function parseFile(file){
     rd.onload=()=>{ try{
       const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:false});
       const isVencH=r=>{ if(!r) return false; const h=r.map(x=>String(x??'').trim());
-        return (h.includes('Data Vencimento')||h.includes('Mês Ano')||h.includes('Mes Ano')) && (h.includes('Nome Loja')||h.includes('Filial')) && h.includes('Saldo'); };
+        return (h.includes('Data Vencimento')||h.includes('Mês Ano')||h.includes('Mes Ano')) && (h.includes('Nome Loja')||h.includes('Filial')) && h.some(x=>/^(Saldo|Qtde\.? Saldo)/i.test(x)); };
+      const hTxt=r=>r?r.map(x=>String(x??'').trim()):[];
       for(const sn of wb.SheetNames){ const dv=XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:null}); const vh=dv.findIndex(isVencH);
-        if(vh>=0){ res({metric:'VENC',rows:parseVenc(dv,vh)}); return; } }
+        if(vh>=0){ res({metric:'VENC',rows:parseVenc(dv,vh)}); return; }
+        const sj=dv.slice(0,30).findIndex(r=>isSJH(hTxt(r)));
+        if(sj>=0){ const h=hTxt(dv[sj]); const H={}; for(const k in SJ_COLS) H[k]=h.indexOf(SJ_COLS[k]); const A=sjNew(); for(let i=sj+1;i<dv.length;i++) if(dv[i]) sjRow(A,dv[i],H); res({metric:'SJ',agg:A}); return; }
+        const eh=dv.slice(0,30).findIndex(r=>{ const h=hTxt(r); return h.includes('Qtde. Estoque')&&h.includes('CNPJ Loja')&&h.includes('Produto')&&h.some(x=>/^Giro 30/i.test(x)); });
+        if(eh>=0){ res({metric:'ESTQ',rows:parseEstq(dv,eh)}); return; }
+        const ph=dv.slice(0,30).findIndex(r=>{ const h=hTxt(r); return h.includes('Qtde. Estoque')&&h.includes('Nome Produto')&&h.includes('CNPJ Loja'); });
+        if(ph>=0){ res({metric:'PARADO',rows:parseParado(dv,ph)}); return; }
+        const ch=dv.slice(0,30).findIndex(r=>{ const h=hTxt(r); return h.includes('Produto')&&h.some(x=>/^Estoque CDs/i.test(x)); });
+        if(ch>=0){ res({metric:'COB',rows:parseCob(dv,ch)}); return; } }
       const ws=wb.Sheets[wb.SheetNames[0]];
       const data=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
       const bh=data.findIndex(r=>r&&r.some(x=>/^c[oó]d\.?$/i.test(String(x??'').trim()))&&r.some(x=>String(x??'').trim().toUpperCase()==='CNPJ')&&r.some(x=>String(x??'').trim().toUpperCase()==='LOJA'));
@@ -329,6 +373,9 @@ function parseFile(file){
       const hi=data.findIndex(r=>r&&String(r[0]??'').trim()==='Regional');
       if(hi<0) throw new Error('cabeçalho "Regional" não encontrado');
       const h=data[hi].map(x=>String(x??'').trim());
+      if(h.includes('Valor')&&h.includes('Mês')&&!h.includes('YTD')){ const a1=String(data[0]?.[0]||'');
+        if(/Tipo de Métrica/i.test(a1)&&!/Tipo de Métrica é Unid/i.test(a1)) throw new Error('o arquivo mês a mês precisa estar em Unidades');
+        res({metric:'IQM',hm:parseMensal(data,hi,a1)}); return; }
       const idx=n=>h.indexOf(n);
       const c={reg:idx('Regional'),dist:idx('Distrital'),set:idx('Setor'),marca:idx('Marca'),brick:idx('Brick'),band:idx('Bandeira'),pdv:idx('PDV'),apr:idx('Apresentação'),
         matpp:idx('MAT (p.p)'),mat:idx('MAT'),ytdpp:idx('YTD (p.p.)'),ytd:idx('YTD'),tripy:idx('TRI (p.y.)'),tripp:idx('TRI (p.p.)'),tri:idx('TRI'),
@@ -369,18 +416,141 @@ function setBase(rows, fileName){
 }
 function baseMatchBI(){ let n=0; for(const c of allCnpjs()) if(B.byCnpj.has(c)) n++; return n; }
 const bl = cnpj => B.byCnpj.get(cnpj) || null;                    // registro da base para um CNPJ do BI
-const blNome = cnpj => { const b=bl(cnpj); return b ? b.nome : ''; };
-const blCod  = cnpj => { const b=bl(cnpj); return b && b.cod ? b.cod : ''; };
-function endBase(b){ if(!b) return ''; return [titulo(b.end), titulo(b.bairro||''), b.cidade&&(titulo(b.cidade)+(b.uf?'/'+b.uf:''))].filter(Boolean).join(' · '); }
+const sjL = cnpj => SJ.agg ? SJ.agg.lojas[cnpj] || null : null;
+const blNome = cnpj => { const b=bl(cnpj); if(b) return b.nome; const s_=sjL(cnpj); return s_&&s_.nome ? titulo(s_.nome) : ''; };
+const blCod  = cnpj => { const b=bl(cnpj); if(b&&b.cod) return b.cod; const s_=sjL(cnpj); return s_&&s_.id ? s_.id : ''; };
+function endBase(b){ if(!b) return ''; if(b.doBI) return addr(b.cnpj)||[titulo(b.bairro||''), b.cidade&&(titulo(b.cidade)+(b.uf?'/'+b.uf:''))].filter(Boolean).join(' · '); return [titulo(b.end), titulo(b.bairro||''), b.cidade&&(titulo(b.cidade)+(b.uf?'/'+b.uf:''))].filter(Boolean).join(' · '); }
 // endereço a exibir: Receita quando consultada, senão a base da rede
 function addr(cnpj){ const c=S.cache[cnpj]; if(c&&(c.logradouro||c.municipio)) return end(c); return endBase(bl(cnpj)); }
 // loja de origem da planilha de vencimentos: código da filial → base → CNPJ; fallback pelo nome da loja
 function baseOrigem(it){
+  if(it.cnpj){ if(B.byCnpj.get(it.cnpj)) return B.byCnpj.get(it.cnpj);
+    for(const md_ of allModels()){ const l=md_.lojas.get(it.cnpj); if(l) return {cnpj:l.cnpj,cod:onlyDigits(it.fil),nome:it.loja,end:'',bairro:l.bairro,cep:'',cidade:l.cidade,uf:l.uf,doBI:1}; } }
   if(it.fil && B.byCod.get(onlyDigits(it.fil))) return B.byCod.get(onlyDigits(it.fil));
   const n0=nTxt(it.loja); if(B.byNome.get(n0)) return B.byNome.get(n0);
   const n1=n0.replace(/\b(RS|SC|PR)\b/g,'').replace(/\s+/g,' ').trim(); if(B.byNome.get(n1)) return B.byNome.get(n1);   // "Palmeira - PR" → "Palmeira"
   const n2=n1.replace(/\b(LOJA|LJ|FILIAL)\b/g,'').replace(/\s+/g,' ').trim(); if(B.byNome.get(n2)) return B.byNome.get(n2);
   return null; }
+
+/* ========= relatório de venda da rede (diário) =========
+   O arquivo do sistema da rede tem uma linha por venda/dia (até ~1 milhão de linhas). O navegador não abre isso inteiro,
+   então o agente descompacta o .xlsx em fluxo e soma por loja × produto × mês durante a leitura; só o resumo fica salvo. */
+const SJ={agg:null,fileName:'',loadedAt:''};
+/* IQVIA mês a mês (unidades): uma linha por PDV × apresentação × mês. Complementa as extrações por período:
+   dá o histórico de cada loja (frequência de 6 meses nas Transferências, última venda nas listas) e o mês de referência. */
+let HM=null;
+const ymDe=v=>{ if(v==null||v==='') return null; const s_=String(v).trim(); let m=s_.match(/^(\d{4})(\d{2})$/)||s_.match(/^(\d{4})-(\d{1,2})/); if(m) return +m[1]*12+(+m[2]-1);
+  m=s_.match(/^(\d{1,2})\/(\d{4})$/); if(m) return +m[2]*12+(+m[1]-1); const d=xdate(v); return d?d.getFullYear()*12+d.getMonth():null; };
+function parseMensal(data,hi,a1){ const h=data[hi].map(x=>String(x??'').trim()); const ix=n=>h.indexOf(n);
+  const c={pdv:ix('PDV'),apr:ix('Apresentação'),marca:ix('Marca'),v:ix('Valor'),m:ix('Mês')};
+  if(c.pdv<0||c.apr<0) throw new Error('colunas PDV/Apresentação ausentes');
+  const k={}, am={}, lj=new Set(); let min=1e9,max=0,n=0;
+  for(let i=hi+1;i<data.length;i++){ const r=data[i]; if(!r||!r[c.pdv]) continue; const mm=String(r[c.pdv]).match(/^(\d{14})/); if(!mm) continue;
+    const ym=ymDe(r[c.m]); const q=+r[c.v]||0; if(ym==null||!q) continue;
+    const apr=String(r[c.apr]||'').trim(); am[apr]=String(r[c.marca]||'').replace(/\s*\(SP0\)\s*$/,''); lj.add(mm[1]);
+    const o=k[mm[1]+'\t'+apr]||(k[mm[1]+'\t'+apr]={}); o[ym]=(o[ym]||0)+q; if(ym<min) min=ym; if(ym>max) max=ym; n++; }
+  if(!n) throw new Error('nenhuma venda reconhecida no arquivo mês a mês');
+  const hj=new Date(), cur=hj.getFullYear()*12+hj.getMonth(); const aberto=/MES ATUAL/i.test(a1)||max>=cur;
+  return {k,am,minYm:min,maxYm:max,ref:aberto?max-1:max,aberto,lojas:lj.size}; }
+// histórico de 6 meses por loja × apresentação: venda da rede quando ela é a fonte do giro; senão IQVIA mês a mês
+function histFonte(){ const md=mdV();
+  if(md&&SJ.agg&&md===S.D.SJ.models.UN){ const R=sjRef(SJ.agg).ref; return {src:'venda da rede',R,get:(cn,a)=>{ const mo=SJ.agg.k[cn+'\t'+a]; return mo?(y=>mo[y]?mo[y][0]:0):null; }}; }
+  if(HM) return {src:'IQVIA mês a mês',R:HM.ref,get:(cn,a)=>{ const mo=HM.k[cn+'\t'+a]; return mo?(y=>mo[y]||0):null; }};
+  return null; }
+function hist6(x){ const HF=V.hf; if(!HF||!x.aprs) return null; if(x._h!==undefined) return x._h;
+  const arr=[0,0,0,0,0,0]; let any=false; for(const a of x.aprs){ const g=HF.get(x.l.cnpj,a); if(!g) continue; any=true; for(let i=0;i<6;i++) arr[i]+=g(HF.R-5+i); }
+  return x._h=any?arr:null; }
+const SJ_COLS={ser:'Data Venda',uf:'Estado',cid:'Cidade',id:'ID Loja',nome:'Nome Loja',cnpj:'CNPJ Loja',prod:'Produto',val:'Valor Venda',q:'Quantidade Venda'};
+const isSJH=h=>h.includes('Data Venda')&&h.includes('Quantidade Venda')&&h.includes('CNPJ Loja')&&h.includes('Produto');
+const ymOf=ser=>{ const d=new Date(Math.round((ser-25569)*864e5)); return d.getUTCFullYear()*12+d.getUTCMonth(); };
+const ymStr=ym=>Math.floor(ym/12)+'-'+String(ym%12+1).padStart(2,'0');
+function sjNew(){ return {lojas:{},k:{},minYm:1e9,maxYm:0,maxSer:0,n:0}; }
+function sjRow(A,r,H){ const prod=String(r[H.prod]??'').trim(), cn0=onlyDigits(r[H.cnpj]); if(!prod||cn0.length<11) return;
+  const sv=r[H.ser]; let ser=typeof sv==='number'?sv:0; if(!ser){ const d=xdate(sv); if(d) ser=d.getTime()/864e5+25569; } if(!(ser>0)) return;
+  const ym=ymOf(ser), cn=cn0.padStart(14,'0');
+  if(!A.lojas[cn]) A.lojas[cn]={id:String(r[H.id]??''),nome:String(r[H.nome]||'').trim(),cidade:String(r[H.cid]||'').trim(),uf:String(r[H.uf]||'').trim().toUpperCase()};
+  const key=cn+'\t'+prod; const o=A.k[key]||(A.k[key]={}); const e=o[ym]||(o[ym]=[0,0]);
+  e[0]+=+r[H.q]||0; e[1]+=+r[H.val]||0;
+  if(ym<A.minYm) A.minYm=ym; if(ym>A.maxYm) A.maxYm=ym; if(ser>A.maxSer) A.maxSer=ser; A.n++; }
+function sjRef(A){ if(A._ref&&A._ref.ser===A.maxSer) return A._ref.v; const v=sjRef0(A); A._ref={ser:A.maxSer,v}; return v; }
+function sjRef0(A){ const d=new Date(Math.round((A.maxSer-25569)*864e5)); const ult=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();
+  const ym=d.getUTCFullYear()*12+d.getUTCMonth(); return {ref:d.getUTCDate()>=ult?ym:ym-1, ate:d.toLocaleDateString('pt-BR',{timeZone:'UTC'})}; }
+// --- zip/xlsx em fluxo (sem biblioteca: DecompressionStream do navegador) ---
+async function zipEntries(file){
+  const tl=Math.min(file.size,66000); const tail=new DataView(await file.slice(file.size-tl).arrayBuffer());
+  let e=-1; for(let i=tl-22;i>=0;i--) if(tail.getUint32(i,true)===0x06054b50){ e=i; break; } if(e<0) throw new Error('arquivo .xlsx inválido');
+  const cdSize=tail.getUint32(e+12,true), cdOff=tail.getUint32(e+16,true);
+  const cd=new DataView(await file.slice(cdOff,cdOff+cdSize).arrayBuffer()); const td=new TextDecoder(); const out={}; let p=0;
+  while(p+46<=cdSize && cd.getUint32(p,true)===0x02014b50){ const nl=cd.getUint16(p+28,true), xl=cd.getUint16(p+30,true), cl=cd.getUint16(p+32,true);
+    out[td.decode(new Uint8Array(cd.buffer,p+46,nl))]={meth:cd.getUint16(p+10,true),csz:cd.getUint32(p+20,true),lho:cd.getUint32(p+42,true)}; p+=46+nl+xl+cl; }
+  return out; }
+async function zipStream(file,ent){ const h=new DataView(await file.slice(ent.lho,ent.lho+30).arrayBuffer()); const st=ent.lho+30+h.getUint16(26,true)+h.getUint16(28,true);
+  let s=file.slice(st,st+ent.csz).stream(); if(ent.meth===8) s=s.pipeThrough(new DecompressionStream('deflate-raw')); return s.pipeThrough(new TextDecoderStream()); }
+async function zipText(file,ent){ let t=''; const r=(await zipStream(file,ent)).getReader(); for(;;){ const {value,done}=await r.read(); if(done) break; t+=value; } return t; }
+const xmlDec=s=>s.indexOf('&')<0?s:s.replace(/&(lt|gt|amp|quot|apos|#x[0-9a-f]+|#\d+);/gi,(m,c)=>{ const k=c.toLowerCase(); return {lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"}[k] ?? String.fromCodePoint(k[1]==='x'?parseInt(k.slice(2),16):+k.slice(1)); });
+function parseSST(x){ const out=[]; const re=/<si>([\s\S]*?)<\/si>|<si\/>/g, rt=/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g; let m;
+  while((m=re.exec(x))){ let s=''; if(m[1]){ rt.lastIndex=0; let t; while((t=rt.exec(m[1]))) s+=t[1]; } out.push(xmlDec(s)); } return out; }
+const colIx=s=>{ let n=0; for(let i=0;i<s.length;i++) n=n*26+(s.charCodeAt(i)-64); return n-1; };
+async function streamXlsx(file,onRow,onProg){
+  const ents=await zipEntries(file); const sh=Object.keys(ents).filter(n=>/^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort()[0]; if(!sh) throw new Error('planilha não encontrada no arquivo');
+  const sst=ents['xl/sharedStrings.xml']?parseSST(await zipText(file,ents['xl/sharedStrings.xml'])):[];
+  const rd=(await zipStream(file,ents[sh])).getReader(); let buf='', total=0, n=0, last=0;
+  const reC=/<c r="([A-Z]+)\d+"([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g;
+  for(;;){ const {value,done}=await rd.read(); if(value) buf+=value;
+    if(!total){ const dm=buf.match(/<dimension ref="[A-Z]+\d+:[A-Z]+(\d+)"/); if(dm) total=+dm[1]; }
+    const end=done?buf.length:buf.lastIndexOf('</row>'); if(end<0){ if(done) break; continue; }
+    const part=done?buf:buf.slice(0,end+6); buf=done?'':buf.slice(end+6);
+    let i=0; for(;;){ const a=part.indexOf('<row',i); if(a<0) break; const gt=part.indexOf('>',a); if(part[gt-1]==='/'){ i=gt+1; continue; }
+      const b=part.indexOf('</row>',gt); if(b<0) break; const seg=part.slice(gt+1,b); const row=[]; reC.lastIndex=0; let m;
+      while((m=reC.exec(seg))){ const at=m[2], inner=m[3]; if(inner==null) continue; const v0=inner.indexOf('<v>'); const vv=v0<0?null:inner.slice(v0+3,inner.indexOf('</v>',v0)); let v;
+        if(at.indexOf('t="s"')>=0) v=vv==null?'':sst[+vv];
+        else if(at.indexOf('t="inlineStr"')>=0){ const t=inner.match(/<t[^>]*>([\s\S]*?)<\/t>/); v=t?xmlDec(t[1]):''; }
+        else if(at.indexOf('t="str"')>=0||at.indexOf('t="e"')>=0) v=vv==null?'':xmlDec(vv);
+        else v=vv==null?null:+vv;
+        row[colIx(m[1])]=v; }
+      n++; if(onRow(row)===false){ try{ rd.cancel(); }catch(e){} return; } i=b+6; }
+    const t=Date.now(); if(onProg&&t-last>250){ last=t; onProg(n,total); await new Promise(r=>setTimeout(r,0)); }
+    if(done) break; }
+}
+function toastP(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(t._t); }
+async function lerVendaSJ(file){
+  const A=sjNew(); let H=null, nr=0;
+  await streamXlsx(file,row=>{ nr++;
+    if(!H){ const h=row.map(x=>String(x??'').trim()); if(isSJH(h)){ H={}; for(const k in SJ_COLS) H[k]=h.indexOf(SJ_COLS[k]); } else if(nr>30) throw new Error('NAO_SJ'); return; }
+    sjRow(A,row,H); }, (n,tot)=>toastP(`Lendo vendas da rede… ${tot?Math.min(99,Math.round(n/tot*100))+' %':n.toLocaleString('pt-BR')+' linhas'}`));
+  if(!H) throw new Error('NAO_SJ'); if(!A.n) throw new Error('nenhuma venda reconhecida no relatório'); return A; }
+// cadastro de responsáveis e linha vindo do IQVIA (quando carregado)
+function iqResp(){ const md=S.D.IQ.models.UN||S.D.IQ.models.PPP; const resp=new Map(), lnMarca=new Map();
+  if(md){ for(const l of md.lojas.values()) resp.set(l.cnpj,l); for(const r of md.rows) if(!lnMarca.has(r.marca)) lnMarca.set(r.marca,md.linhaSet.get(r.set)); }
+  return {md,resp,lnMarca,marcas:[...lnMarca.keys()].sort((a,b)=>b.length-a.length)}; }
+function marcaDe(prod,ir){ const P_=nTxt(prod); const mk=ir.marcas.find(m=>P_.startsWith(nTxt(m)+' ')||P_===nTxt(m));
+  if(mk) return {marca:mk,ln:ir.lnMarca.get(mk)||'PRIME'};
+  return {marca:P_.split(' ')[0], ln:INF_ANCHORS.some(a=>P_.startsWith(a))?'INFINITY':'PRIME'}; }
+function sjRows(metric){ const A=SJ.agg; const R=sjRef(A).ref, Y=Math.floor(R/12)*12, ix=metric==='UN'?0:1; const ir=iqResp(); const mc=new Map(); const out=[];
+  const W={mes:[R,R],mespp:[R-1,R-1],mespy:[R-12,R-12],tri:[R-2,R],tripp:[R-5,R-3],tripy:[R-14,R-12],ytd:[Y,R],ytdpp:[Y-12,R-12],mat:[R-11,R],matpp:[R-23,R-12],aberto:[R+1,R+1]};
+  for(const key in A.k){ const t=key.indexOf('\t'); const cnpj=key.slice(0,t), prod=key.slice(t+1); const mo=A.k[key]; const lj=A.lojas[cnpj]||{};
+    if(!mc.has(prod)) mc.set(prod,marcaDe(prod,ir)); const {marca,ln}=mc.get(prod);
+    const il=ir.resp.get(cnpj), rr=il&&il.resp[ln], b=bl(cnpj);
+    const o={dist:rr?rr.gd:'SEM GD',set:rr?rr.pv:'SEM SETOR '+ln,marca,brick:'',pdv:cnpj,apr:prod,ln,cidade:lj.cidade||(il&&il.cidade)||'',uf:lj.uf||(il&&il.uf)||'',bairro:(b&&b.bairro)||(il&&il.bairro)||((S.cache[cnpj]||{}).bairro)||''};
+    for(const k in W){ let s_=0; for(let y=W[k][0];y<=W[k][1];y++){ const e=mo[y]; if(e) s_+=e[ix]; } o[k]=s_; }
+    out.push(o); }
+  return out; }
+function rebuildSJ(){ if(!SJ.agg) return; const D=S.D.SJ; for(const k in D.models) delete D.models[k];
+  for(const m of ['UN','PPP']) D.data[m]={rows:sjRows(m),fileName:SJ.fileName,loadedAt:SJ.loadedAt}; }
+function setSrc(src){ if(src==='SJ'&&!SJ.agg) src='IQ'; S.src=src; S.data=S.D[src].data; S.models=S.D[src].models;
+  P=periodos(src==='SJ'?ymStr(sjRef(SJ.agg).ref):S.cfg.ref);
+  const sg=document.getElementById('srcSeg'); if(sg){ const has={SJ:!!SJ.agg,IQ:!!Object.keys(S.D.IQ.data).length}; sg.style.display=has.SJ&&has.IQ?'':'none';
+    sg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.src===src)); }
+  const m=S.data[S.metric]?S.metric:(S.data.PPP?'PPP':Object.keys(S.data)[0]); if(m) activate(m); else { S.rows=[]; S.lojas=new Map(); } }
+document.querySelectorAll('#srcSeg button').forEach(b=>b.onclick=()=>{ setSrc(b.dataset.src); S.f.pv.clear(); S.f.gd.clear(); S.f.marca.clear(); render(); });
+const allModels=()=>[...Object.values(S.D.SJ.models),...Object.values(S.D.IQ.models)].filter(Boolean);
+// modelo usado no remanejamento: venda da rede (unidades) quando houver; senão IQVIA
+function mdV(){ const sj=S.D.SJ; if(SJ.agg&&sj.data.UN){ if(!sj.models.UN) sj.models.UN=buildModel(sj.data.UN.rows); return sj.models.UN; }
+  const iq=S.D.IQ; for(const m of ['UN','PPP']) if(iq.data[m]){ if(!iq.models[m]) iq.models[m]=buildModel(iq.data[m].rows); return iq.models[m]; } return null; }
+const mdVun=()=>{ const md=mdV(); return !!md && (md===S.D.SJ.models.UN||md===S.D.IQ.models.UN); };
+const refVenc=()=>SJ.agg&&S.D.SJ.data.UN?ymStr(sjRef(SJ.agg).ref):S.cfg.ref;
+const PV_=()=>periodos(refVenc());
+const fonteGiro=()=>SJ.agg&&S.D.SJ.data.UN?'venda da rede':'sell-out IQVIA';
 
 /* ========= modelo ========= */
 function activate(m){
@@ -401,14 +571,16 @@ function buildModel(rows){
   const compScore=new Map();
   for(const [s,ms] of setMarcas){ const c=find(s); let sc=0; for(const m of ms) if(INF_ANCHORS.some(a=>m.startsWith(a))) sc++; compScore.set(c,(compScore.get(c)||0)+sc); }
   const linhaSet=new Map(); for(const s of setMarcas.keys()) linhaSet.set(s,(compScore.get(find(s))||0)>0?'INFINITY':'PRIME');
+  for(const r of rows) if(r.ln) linhaSet.set(r.set,r.ln);
 
   const lojas=new Map();
   for(const r of rows){
     const m=r.pdv.match(/^(\d{14})\s*\|\s*([^|]*)\|\s*(.*)$/); const cnpj=m?m[1]:r.pdv; const loc=m?m[3].trim():'';
     let l=lojas.get(cnpj);
+    if(!l && r.cidade!==undefined){ l={cnpj,bairro:r.bairro||'',cidade:r.cidade,uf:r.uf,rows:[],resp:{},bricks:new Set()}; lojas.set(cnpj,l); }
     if(!l){ const mm=loc.match(/^(.*)\s+-\s+([^/]+?)\s*\/\s*(\w{2})\s*$/);
       l={cnpj,bairro:mm?mm[1].trim():'',cidade:mm?mm[2].trim():loc,uf:mm?mm[3]:'',rows:[],resp:{},bricks:new Set()}; lojas.set(cnpj,l); }
-    l.rows.push(r); l.bricks.add(r.brick);
+    l.rows.push(r); if(r.brick) l.bricks.add(r.brick);
     const ln=linhaSet.get(r.set); if(!l.resp[ln]) l.resp[ln]={gd:r.dist,pv:r.set,rows:[]}; l.resp[ln].rows.push(r);
   }
   for(const l of lojas.values()){ l.t=agg(l.rows); for(const ln in l.resp) l.resp[ln].t=agg(l.resp[ln].rows); }
@@ -438,36 +610,40 @@ const temMov = t => t && M.some(k=>t[k]);
 /* ========= render ========= */
 const app=document.getElementById('app');
 function render(){
-  const bb=document.getElementById('btnBase'); if(bb){ bb.textContent=B.rows.length?'Base de lojas':'Base de lojas: carregar'; bb.title=B.rows.length?`${B.rows.length.toLocaleString('pt-BR')} lojas na base · clique para trocar`:'Carregue a base de lojas da rede'; bb.style.borderColor=B.rows.length?'':'#E0A84A'; bb.style.color=B.rows.length?'':'#F3C98A'; }
-  const mt=document.getElementById('meta'); mt.textContent = S.rows.length ? `Sell-in · ${S.lojas.size} lojas · ${isUN()?'unidades':'R$ (PPP)'} · atualizado ${String(S.loadedAt).split(' ')[0]}` : 'Acompanhamento de lojas · sell-in'; mt.title=`${S.fileName} · carregado em ${S.loadedAt}${B.rows.length?` · base da rede: ${B.rows.length} lojas`:''}`;
-  if(!S.rows.length && V.rows.length){ S.tab='venc'; app.innerHTML=tabs()+renderVenc(); bindTabs(); bindVenc(); return; }
+  arqBtn();
+  const mt=document.getElementById('meta'); mt.textContent = S.rows.length ? `${S.src==='SJ'?'Venda da rede até '+sjRef(SJ.agg).ate:'Sell-out IQVIA'} · ${S.lojas.size} lojas · ${isUN()?'unidades':(S.src==='SJ'?'R$ (venda)':'R$ (PPP)')} · carregado ${String(S.loadedAt).split(' ')[0]}` : 'Acompanhamento de lojas · sell-out'; mt.title=`${S.fileName} · carregado em ${S.loadedAt}${B.rows.length?` · base da rede: ${B.rows.length} lojas`:''}`;
+  if(!S.rows.length && (V.rows.length||V.parado.length||V.cob.length)){ if(S.tab==='lojas') S.tab=V.rows.length?'venc':V.parado.length?'parado':'cob'; app.innerHTML=tabs()+renderTab(); bindTabs(); bindTab(); return; }
   if(!S.rows.length){ app.innerHTML=`<div class="empty"><h2>Nenhuma extração carregada</h2>Carregue a extração do BI (Regional › Distrito › Setor › Marca › Brick › Bandeira › PDV › Apresentação) filtrada em SAO JOAO FARMACIAS.<br>Carregue a extração em PPP (R$) e a mesma extração em Unidades: o agente detecta a métrica pela célula "Filtros aplicados" e deixa alternar entre R$ e un. Vários arquivos de uma vez são empilhados.<br>Carregue também a <b>base de lojas da rede</b> (Cód. · Loja · CNPJ · Endereço · Cidade · Estado): ela dá o nome e o código de cada loja e cruza a planilha de vencimentos pelo código da filial.${B.rows.length?`<br><span class="pill pos">base de lojas carregada: ${B.rows.length} lojas</span>`:''}</div>`; return; }
-  cnBtn();
-  app.innerHTML = tabs() + (S.tab==='venc' ? renderVenc() : (S.view==='list' ? renderList() : renderDet()));
-  bindTabs();
-  if(S.tab==='venc') bindVenc(); else bind();
+  const iq=S.D.IQ.models; const dup=S.src==='IQ'&&iq.UN&&iq.PPP&&Math.round(iq.UN.total.ytd)===Math.round(iq.PPP.total.ytd)&&Math.round(iq.UN.total.mat)===Math.round(iq.PPP.total.mat);
+  app.innerHTML = tabs() + (dup?`<div class="hint" style="background:#fdefd3;border-color:#f0c070"><b>As duas extrações do IQVIA têm os mesmos números.</b> A que está como "R$ (PPP)" parece ser a mesma extração em unidades. Carregue a extração em PPP de novo: o agente identifica a métrica pela célula "Filtros aplicados: Tipo de Métrica é …" e, se ela faltar, pela palavra "un" no nome do arquivo.</div>`:'') + renderTab();
+  bindTabs(); bindTab();
 }
-function tabs(){ const n=V.rows.length;
-  return `<div class="tabs"><button class="${S.tab!=='venc'?'on':''}" data-tab="lojas">Lojas</button><button class="${S.tab==='venc'?'on':''}" data-tab="venc">Vencimentos${n?` <span class="mini">${n}</span>`:''}</button></div>`; }
+function renderTab(){ return S.tab==='transf'?renderVenc():S.tab==='venc'?renderLista('venc'):S.tab==='parado'?renderLista('parado'):S.tab==='cob'?renderCob():(S.view==='list'?renderList():renderDet()); }
+function bindTab(){ if(S.tab==='transf') bindVenc(); else if(S.tab==='venc'||S.tab==='parado') bindLista(S.tab); else if(S.tab==='cob') bindCob(); else bind(); }
+function tabs(){ const n=V.rows.filter(noPrazo).length, np=V.parado.length;
+  const b=(k,lab,sub)=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${lab}${sub?` <span class="mini">${sub}</span>`:''}</button>`;
+  return `<div class="tabs">${b('lojas','Lojas')}${b('venc','Vencimentos',n?n.toLocaleString('pt-BR')+' em '+V.prazo+' dias':'')}${b('parado','Sem giro',np?np.toLocaleString('pt-BR')+' itens':'')}${b('transf','Transferências')}${b('cob','Estoque da rede')}</div>`; }
 function bindTabs(){ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; S.ms=null; window.scrollTo(0,0); render(); }); }
-const lojaNome = l => `${titulo(l.cidade)} · ${titulo(l.bairro)}`;
+const lojaNome = l => titulo(l.cidade)+(l.bairro?' · '+titulo(l.bairro):'');
 // rótulo com o nome que a rede usa ("Caxias 71"), quando a base está carregada
-const lojaLab = l => { const b=bl(l.cnpj); return b ? `${b.nome} · ${titulo(l.bairro||b.bairro)}` : lojaNome(l); };
+const lojaLab = l => { const n=blNome(l.cnpj); const br=l.bairro||(bl(l.cnpj)||{}).bairro||''; return n ? n+(br?' · '+titulo(br):'') : lojaNome(l); };
 // versão HTML: nome da rede em negrito + etiqueta com o código da loja
-const lojaHtml = l => { const b=bl(l.cnpj); return b ? `<b>${esc(b.nome)}</b>${b.cod?` <span class="pill inf sm" title="código da loja na rede">loja ${esc(b.cod)}</span>`:''} <span class="mini">· ${esc(titulo(l.bairro||b.bairro))}</span>` : `<b>${esc(lojaNome(l))}</b>`; };
+const lojaHtml = l => { const n=blNome(l.cnpj), cod=blCod(l.cnpj); const br=l.bairro||(bl(l.cnpj)||{}).bairro||'';
+  return n ? `<b>${esc(n)}</b>${cod?` <span class="pill inf sm" title="código da loja na rede">loja ${esc(cod)}</span>`:''}${br?` <span class="mini">· ${esc(titulo(br))}</span>`:''}` : `<b>${esc(lojaNome(l))}</b>`; };
 function respCell(l,ln){ const r=l.resp[ln]; if(!r) return `<span class="mut mini">–</span>`;
   const pv=titulo(nome(r.pv)).split(' '); const curto=pv.length>2?pv[0]+' '+pv[pv.length-1]:pv.join(' ');
   return `<div class="resp" title="${esc(titulo(nome(r.pv)))} · GD ${esc(titulo(nome(r.gd)))}"><b>${esc(curto)}</b></div>`; }
 
+const semBase=k=>{ if(S.src!=='SJ'||!SJ.agg) return false; const R_=sjRef(SJ.agg).ref; const ini={matpp:R_-23,tripy:R_-14,ytdpp:Math.floor(R_/12)*12-12,mespy:R_-12}[k]; return ini!=null&&ini<SJ.agg.minYm; };
 function kpis(t, nLojas, extraLabel, t2){
-  const g=(a,b)=>growth(t[a],t[b]); const om=other();
+  const g=(a,b)=>semBase(b)?null:growth(t[a],t[b]); const om=other();
   const sec=(k,a,b)=> t2 ? `<div class="d sec">${fmtRk(t2[k],om)}${b?' '+pill(growth(t2[a],t2[b]),'pill sm'):''}</div>` : '';
   return `<div class="kpis">
     ${nLojas!=null?(typeof nLojas==='string'?nLojas:`<div class="kpi"><div class="l">Lojas</div><div class="v">${nLojas} un</div><div class="d">${extraLabel||''}</div></div>`):''}
     <div class="kpi"><div class="l">YTD <span class="per">${P.ytdR}</span></div><div class="v">${fmtRk(t.ytd)}</div><div class="d">${pill(g('ytd','ytdpp'))} vs YTD anterior</div>${sec('ytd','ytd','ytdpp')}</div>
     <div class="kpi"><div class="l">TRI <span class="per">${P.triR}</span></div><div class="v">${fmtRk(t.tri)}</div><div class="d">${pill(g('tri','tripy'))} vs TRI ano ant. · ${pill(g('tri','tripp'))} vs TRI ant.</div>${sec('tri','tri','tripy')}</div>
     <div class="kpi"><div class="l">Mês <span class="per">${P.mes}</span></div><div class="v">${fmtRk(t.mes)}</div><div class="d">${pill(g('mes','mespy'))} vs ano ant. · ${pill(g('mes','mespp'))} vs mês ant.</div>${sec('mes','mes','mespy')}</div>
-    <div class="kpi"><div class="l">Mês aberto <span class="per">${P.aberto}</span></div><div class="v">${fmtRk(t.aberto)}</div><div class="d">parcial, em andamento</div>${sec('aberto')}</div>
+    <div class="kpi"><div class="l">Mês aberto <span class="per">${P.aberto}</span></div><div class="v">${fmtRk(t.aberto)}</div><div class="d">parcial${S.src==='SJ'&&SJ.agg?', até '+sjRef(SJ.agg).ate:', em andamento'}</div>${sec('aberto')}</div>
     <div class="kpi"><div class="l">MAT <span class="per">${P.matR}</span></div><div class="v">${fmtRk(t.mat)}</div><div class="d">${pill(g('mat','matpp'))} vs MAT anterior</div>${sec('mat','mat','matpp')}</div>
   </div>`;
 }
@@ -532,7 +708,7 @@ function renderList(){
       <td class="r">${fmtR(lt(l).tri)}</td><td class="r">${dcell(lt(l).tri,lt(l).tripy)}</td>
       <td class="r">${fmtR(lt(l).mes)}</td><td class="r">${fmtR(lt(l).aberto)}</td></tr>`; }).join('')}</tbody>
   </table>
-  <div class="foot">${list.length} lojas ${S.f.marca.size?'com movimento de '+esc([...S.f.marca].join(', ')):'listadas'}${S.f.cidade.size?' em '+esc([...S.f.cidade].map(c=>titulo(c.split('/')[0])).join(', ')):''} · ${isUN()?'valores em unidades':'valores em R$ (PPP)'} · endereços pela Receita: ${cached}/${S.lojas.size}${B.rows.length?` · na base da rede: ${[...S.lojas.keys()].filter(c=>B.byCnpj.has(c)).length}/${S.lojas.size}`:' · base de lojas da rede não carregada'} · colunas "ano ant.": diferença e variação %; passe o mouse para ver o valor do período anterior · Δ YTD compara com o YTD do ano anterior; Δ TRI a.a. compara com o mesmo trimestre do ano anterior</div></div>`;
+  <div class="foot">${list.length} lojas ${S.f.marca.size?'com movimento de '+esc([...S.f.marca].join(', ')):'listadas'}${S.f.cidade.size?' em '+esc([...S.f.cidade].map(c=>titulo(c.split('/')[0])).join(', ')):''} · ${isUN()?'valores em unidades':(S.src==='SJ'?'valores em R$ de venda':'valores em R$ (PPP)')} · fonte: ${S.src==='SJ'?'venda da rede'+(Object.keys(S.D.IQ.data).length?' · PV/GD do IQVIA':' · carregue o IQVIA para PV/GD'):'IQVIA'} · endereços pela Receita: ${cached}/${S.lojas.size}${B.rows.length?` · na base da rede: ${[...S.lojas.keys()].filter(c=>B.byCnpj.has(c)).length}/${S.lojas.size}`:' · base de lojas da rede não carregada'} · colunas "ano ant.": diferença e variação %; passe o mouse para ver o valor do período anterior · Δ YTD compara com o YTD do ano anterior; Δ TRI a.a. compara com o mesmo trimestre do ano anterior</div></div>`;
 }
 function end(c){ if(!c) return ''; const p=titulo([c.logradouro, c.numero].filter(Boolean).join(', ')); return [p, titulo(c.bairro||''), c.municipio && (titulo(c.municipio)+(c.uf?'/'+c.uf.toUpperCase():''))].filter(Boolean).join(' · '); }
 const pdate=v=>new Date(/^\d{4}-\d{2}-\d{2}$/.test(v)?v+'T12:00:00':v);
@@ -566,16 +742,16 @@ function renderDet(){
   return `<button class="btn back" id="back">← Lojas</button>
   <div class="det det-top">
     <div class="card">
-      <h1>${dot(l.cnpj)}${esc(titulo(l.cidade))} · ${esc(titulo(l.bairro))} <span class="mini">${l.uf}</span></h1>
+      <h1>${dot(l.cnpj)}${esc(blNome(l.cnpj)||lojaNome(l))} <span class="mini">${esc(titulo(l.cidade))}${l.bairro?' · '+esc(titulo(l.bairro)):''} · ${l.uf}</span></h1>
       <div class="mini">São João Farmácias${bl(l.cnpj)?` · <b>${esc(bl(l.cnpj).nome)}</b>${blCod(l.cnpj)?' · cód. '+esc(blCod(l.cnpj)):''}`:''} · CNPJ ${cnpjFmt(l.cnpj)}</div>
       <div class="addr">${c&&(c.logradouro||c.municipio) ? `<b>${esc(titulo([c.logradouro,c.numero].filter(Boolean).join(', ')))}${c.complemento?' · '+esc(titulo(c.complemento)):''}</b><br>${esc(titulo(c.bairro||''))} · ${esc(titulo(c.municipio||''))}/${esc(c.uf||'')}${c.cep?' · CEP '+c.cep.replace(/^(\d{5})(\d{3})$/,'$1-$2'):''}<br><span class="mini">${esc(c.razao||'')}${c.fantasia?' · '+esc(c.fantasia):''}</span>`
         : bl(l.cnpj) ? `<b>${esc(titulo(bl(l.cnpj).end))}</b><br>${esc(titulo(bl(l.cnpj).bairro||''))} · ${esc(titulo(bl(l.cnpj).cidade||''))}/${esc(bl(l.cnpj).uf||'')}${bl(l.cnpj).cep?' · CEP '+bl(l.cnpj).cep.replace(/^(\d{5})(\d{3})$/,'$1-$2'):''}<br><span class="mini">endereço da base da rede${c?'':' · situação cadastral ainda não consultada na Receita'}</span>${c?'':' <button class="btn" id="one" style="padding:3px 9px;font-size:12px">Consultar Receita</button>'}`
         : `Endereço ainda não consultado na Receita. <button class="btn" id="one" style="padding:3px 9px;font-size:12px">Buscar agora</button>`}</div>
-      <div class="tags">${c?`<span class="pill ${/ativa/i.test(c.situacao||'')?'pos':'neg'}">${esc(c.situacao||'situação ?')}</span>`:''}${c&&c.abertura?`<span class="pill mut">abertura ${pdate(c.abertura).toLocaleDateString('pt-BR')}</span>`:''}${isNova(c)?'<span class="pill new">loja nova: volume pode ser abastecimento inicial</span>':''}<span class="pill mut">brick ${esc([...l.bricks].map(b=>b.split(' - ')[0]).join(', '))}</span></div>
+      <div class="tags">${c?`<span class="pill ${/ativa/i.test(c.situacao||'')?'pos':'neg'}">${esc(c.situacao||'situação ?')}</span>`:''}${c&&c.abertura?`<span class="pill mut">abertura ${pdate(c.abertura).toLocaleDateString('pt-BR')}</span>`:''}${isNova(c)?'<span class="pill new">loja nova: volume pode ser abastecimento inicial</span>':''}${l.bricks.size?`<span class="pill mut">brick ${esc([...l.bricks].map(b=>b.split(' - ')[0]).join(', '))}</span>`:''}</div>
     </div>
     <div class="card"><div class="mini" style="font-size:12.5px;font-weight:600;margin-bottom:8px">Responsáveis pelo PDV</div><div class="resp-grid">${respBox('INFINITY')}${respBox('PRIME')}</div></div>
   </div>
-  <div class="bar"><div class="seg">${['ALL','INFINITY','PRIME'].map(k=>`<button class="${S.linha===k?'on':''}" data-linha="${k}">${k==='ALL'?'Ambas as linhas':k}</button>`).join('')}</div>${S.f.marca.size?`<span class="flt">${S.f.marca.size>1?'Produtos':'Produto'}: ${esc([...S.f.marca].join(', '))}<button id="clrMarca" title="ver todos os produtos">✕</button></span>`:''}<span class="mini">Sell-in (compras da loja) em ${isUN()?'unidades':'R$ (PPP)'}${S.models[other()]?'; a segunda linha de cada KPI mostra '+(isUN()?'R$':'unidades'):''}. Não julgue tendência pelo mês isolado.</span></div>
+  <div class="bar"><div class="seg">${['ALL','INFINITY','PRIME'].map(k=>`<button class="${S.linha===k?'on':''}" data-linha="${k}">${k==='ALL'?'Ambas as linhas':k}</button>`).join('')}</div>${S.f.marca.size?`<span class="flt">${S.f.marca.size>1?'Produtos':'Produto'}: ${esc([...S.f.marca].join(', '))}<button id="clrMarca" title="ver todos os produtos">✕</button></span>`:''}<span class="mini">${S.src==='SJ'?'Venda da rede (sistema São João)':'Sell-out IQVIA'} em ${isUN()?'unidades':(S.src==='SJ'?'R$ (valor de venda)':'R$ (PPP)')}${S.models[other()]?'; a segunda linha de cada KPI mostra '+(isUN()?'R$':'unidades'):''}. Não julgue tendência pelo mês isolado.</span></div>
   ${kpis(t,null,null,t2)}
   ${(S.f.marca.size!==1&&(up.length||dn.length))?`<div class="hl">
     <div class="card"><h3><span>Puxando para cima · ${hlLab}</span>${hlSeg}</h3>${up.map(x=>`<div class="it"><span>${esc(x.m)}</span><span class="pos">+${fmtR(x.d).replace('R$ ','R$ ')} ${pill(x.g)}</span></div>`).join('')||'<div class="mini">–</div>'}</div>
@@ -600,7 +776,7 @@ const CITY_ALIAS={ RS:{'PF':'PASSO FUNDO','POA':'PORTO ALEGRE','CAXIAS':'CAXIAS 
 const ABBR={STO:'SANTO',STA:'SANTA',S:'SAO',SR:'SENHOR',N:'NOVA',NSA:'NOSSA',PTO:'PORTO',FCO:'FRANCISCO',GAL:'GENERAL',MAL:'MARECHAL',PRES:'PRESIDENTE',CEL:'CORONEL'};
 const STOP=new Set(['DE','DO','DA','DOS','DAS','E']);
 const nTxt = s => String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
-const V = { rows:[], fileName:'', loadedAt:'', res:null, f:{uf:new Set(),marca:new Set(),status:new Set(),orig:new Set()}, open:new Set(), q:'', sort:'val', dir:1 };
+const V = { rows:[], fileName:'', loadedAt:'', res:null, f:{uf:new Set(),marca:new Set(),status:new Set(),orig:new Set(),pv:new Set(),gd:new Set()}, open:new Set(), q:'', sort:'val', dir:1 };
 function cityCoord(c,uf){ const g=GEO[uf]; if(!g) return null; const k=nTxt(c); return g.get(k) || g.get(nTxt((CITY_ALIAS[uf]||{})[k]||'')) || null; }
 // limpa o nome da loja/cidade: tira números e palavras que não são parte do nome da cidade
 const limpaCid = c => nTxt(c).replace(/\b\d+\b/g,' ').replace(/\b(NOVA LOJA|NOVA|MODELO|DISTRIBUIDORA|LOJA|LJ|FILIAL|MP|MERC|HOSP)\b$/g,'').replace(/^(DISTRIBUIDORA|LOJA|LJ|FILIAL|MP)\b/,'').replace(/\s+/g,' ').trim();
@@ -617,9 +793,9 @@ const ufsDaCidade = c => Object.keys(cidPorUF(c));
 // UF da loja: 1) loja no BI pelo CNPJ (estado do PV responsável); 2) cidade com nome único;
 // 3) nome em mais de um estado: estado onde a rede tem loja nessa cidade; empate: estado onde está a carteira dos PVs que atendem essa cidade
 function resolveUF(cidade, cnpj){
-  if(cnpj) for(const m in S.models){ const l=S.models[m]&&S.models[m].lojas.get(cnpj); if(l&&l.uf) return {uf:l.uf,amb:false}; }
+  if(cnpj) for(const md_ of allModels()){ const l=md_.lojas.get(cnpj); if(l&&l.uf) return {uf:l.uf,amb:false}; }
   const cp=cidPorUF(cidade), ufs=Object.keys(cp); if(ufs.length===1) return {uf:ufs[0],amb:false}; if(!ufs.length) return {uf:'',amb:false};
-  const md=S.models.UN||S.models.PPP; if(!md) return {uf:'',amb:true};
+  const md=mdV(); if(!md) return {uf:'',amb:true};
   const naCid=l=>cp[l.uf] && nTxt(l.cidade)===cp[l.uf];
   const n={}; for(const l of md.lojas.values()) if(naCid(l)) n[l.uf]=(n[l.uf]||0)+1;
   const comLoja=ufs.filter(u=>n[u]); if(comLoja.length===1) return {uf:comLoja[0],amb:true};
@@ -656,7 +832,7 @@ function xdate(v){ if(v instanceof Date) return v; if(typeof v==='number') retur
   let m=t.match(/^(\d{4})-(\d{2})-(\d{2})/); if(m) return new Date(+m[1],+m[2]-1,+m[3],12); m=t.match(/^(\d{2})\/(\d{2})\/(\d{4})/); if(m) return new Date(+m[3],+m[2]-1,+m[1],12); return null; }
 function parseVenc(data, hi){
   const h=data[hi].map(x=>String(x??'').trim()); const ix=(...ns)=>{ for(const n of ns){ const i=h.indexOf(n); if(i>=0) return i; } return -1; };
-  const c={val:ix('Data Vencimento','Mês Ano','Mes Ano'),loja:ix('Nome Loja','Filial'),fil:ix('Cod Filial','Cód Filial','Código Filial'),uf:ix('UF'),prod:ix('Nome Produto','DescProduto','Descrição Produto'),cod:ix('Código Produto','CodProduto','Cod Produto'),ct:ix('Custo Total'),est:ix('Estoque Lj'),saldo:ix('Saldo'),lanc:ix('Qtd. Lançada'),g30:ix('Giro 30'),g60:ix('Giro 60'),
+  const c={val:ix('Data Vencimento','Mês Ano','Mes Ano'),loja:ix('Nome Loja','Filial'),fil:ix('Cod Filial','Cód Filial','Código Filial','ID Loja'),cnpj:ix('CNPJ Loja','CNPJ'),uf:ix('UF'),prod:ix('Nome Produto','DescProduto','Descrição Produto'),cod:ix('Código Produto','CodProduto','Cod Produto'),ct:ix('Custo Total','Custo PV'),est:ix('Estoque Lj'),saldo:h.findIndex(x=>/^(Saldo|Qtde\.? Saldo)/i.test(x)),lanc:ix('Qtd. Lançada'),g30:ix('Giro 30'),g60:ix('Giro 60'),
     pu:ix('Preço Unitário'),cu:ix('Custo Unitário'),dist:ix('Distrital'),coord:ix('Coordenador'),comp:ix('Nome Comprador'),grede:ix('Giro Rede'),gpv:h.findIndex(x=>/^Giro PV/i.test(x))};
   const out=[];
   for(let i=hi+1;i<data.length;i++){ const r=data[i]; if(!r||!r[c.prod]) continue;
@@ -665,16 +841,37 @@ function parseVenc(data, hi){
     // vencimento só com mês (ex.: "2027-01"): guarda "AAAA-MM" e conta a partir do dia 1 (conservador)
     const val = mo ? (mo[0].includes('/') ? mo[2]+'-'+mo[1].padStart(2,'0') : mo[1]+'-'+mo[2].padStart(2,'0')) : (d?d.toISOString().slice(0,10):'');
     const sal=xnum(r[c.saldo]); const cuT=c.ct>=0?xnum(r[c.ct]):0;
-    out.push({val, loja:String(r[c.loja]||'').trim(), fil:String(r[c.fil]??''), uf:String(r[c.uf]||'').trim().toUpperCase(), prod:String(r[c.prod]||'').trim(), cod:String(r[c.cod]??''),
+    const cn=c.cnpj>=0?onlyDigits(r[c.cnpj]):''; out.push({val, loja:String(r[c.loja]||'').trim(), fil:String(r[c.fil]??''), cnpj:cn.length>=11?cn.padStart(14,'0'):'', uf:String(r[c.uf]||'').trim().toUpperCase(), prod:String(r[c.prod]||'').trim(), cod:String(r[c.cod]??''),
       est:xnum(r[c.est]), saldo:xnum(r[c.saldo]), lanc:xnum(r[c.lanc]), g30:xnum(r[c.g30]), g60:xnum(r[c.g60]), pu:c.pu>=0?xnum(r[c.pu]):0, cu:c.cu>=0?xnum(r[c.cu]):(sal>0&&cuT?cuT/sal:0),
       dist:c.dist>=0?String(r[c.dist]||''):'', coord:c.coord>=0?String(r[c.coord]||''):'', comp:c.comp>=0?String(r[c.comp]||''):'', grede:c.grede>=0?xnum(r[c.grede]):0, gpv:c.gpv>=0?xnum(r[c.gpv]):0 }); }
   return out;
 }
+/* estoque sem giro 90 dias (loja × produto) — CDs ficam de fora: não vendem ao consumidor */
+const isCD = n => /\bCD\b|\bDEP\b/i.test(String(n||''));
+/* estoque de cada loja por produto (rede toda): usado para descontar do que o destino absorve. CDs ficam de fora. */
+function parseEstq(data,hi){ const h=data[hi].map(x=>String(x??'').trim()); const ix=n=>h.indexOf(n);
+  const c={loja:ix('Nome Loja'),cnpj:ix('CNPJ Loja'),prod:ix('Produto'),q:ix('Qtde. Estoque'),g30:h.findIndex(x=>/^Giro 30$/i.test(x))}; const out=[];
+  for(let i=hi+1;i<data.length;i++){ const r=data[i]; if(!r||!r[c.prod]) continue; const cn=onlyDigits(r[c.cnpj]); if(cn.length<11) continue; if(isCD(r[c.loja])) continue;
+    out.push({cnpj:cn.padStart(14,'0'),prod:String(r[c.prod]).trim(),q:xnum(r[c.q]),g30:c.g30>=0?xnum(r[c.g30]):0}); }
+  return out; }
+function parseParado(data,hi){ const h=data[hi].map(x=>String(x??'').trim()); const ix=n=>h.indexOf(n);
+  const c={id:ix('ID Loja'),loja:ix('Nome Loja'),cnpj:ix('CNPJ Loja'),prod:ix('Nome Produto'),q:ix('Qtde. Estoque'),ct:ix('Estoque Custo')}; const out=[];
+  for(let i=hi+1;i<data.length;i++){ const r=data[i]; if(!r||!r[c.prod]) continue; const q=xnum(r[c.q]); if(!(q>0)) continue; const loja=String(r[c.loja]||'').trim(); if(isCD(loja)) continue;
+    const cn=onlyDigits(r[c.cnpj]); const ct=c.ct>=0?xnum(r[c.ct]):0;
+    out.push({tipo:'parado',val:'',loja,fil:String(r[c.id]??''),cnpj:cn.length>=11?cn.padStart(14,'0'):'',uf:'',prod:String(r[c.prod]).trim(),cod:'',est:q,saldo:q,lanc:0,g30:0,g60:0,pu:0,cu:q?ct/q:0,dist:'',coord:'',comp:'',grede:0,gpv:0}); }
+  return out; }
+/* estoque da rede por produto (lojas + CDs, giro 30, dias de estoque) */
+function parseCob(data,hi){ const h=data[hi].map(x=>String(x??'').trim()); const f=re=>h.findIndex(x=>re.test(x));
+  const c={prod:f(/^Produto$/i),cd:f(/^Estoque CDs/i),lj:f(/^Estoque Lojas/i),rede:f(/^Estoque Rede \(un/i),custo:f(/^Estoque Rede \(R\$/i),g30:f(/^Giro 30/i),vg30:f(/^Valor Giro 30/i),nl:f(/^Lojas c\/ saldo/i),dias:f(/^Dias Estoque Rede/i)};
+  const out=[]; for(let i=hi+1;i<data.length;i++){ const r=data[i]; if(!r||!r[c.prod]) continue; const p=String(r[c.prod]).trim(); if(/^TOTAL/i.test(p)) continue; const g=k=>c[k]>=0?xnum(r[c[k]]):0;
+    out.push({prod:p,cd:g('cd'),lj:g('lj'),rede:g('rede'),custo:g('custo'),g30:g('g30'),vg30:g('vg30'),nl:g('nl'),dias:c.dias>=0&&r[c.dias]!=null&&r[c.dias]!==''?xnum(r[c.dias]):null}); }
+  return out; }
 /* casamento produto (planilha da rede) x apresentação (BI) */
 const FORM=[[/\b(CP|CPR|CPRS|COMP|COMPRIMIDOS?)\b/,'CPR'],[/\b(CAP|CAPS|CAPSULAS?)\b/,'CAP'],[/\b(SACHES?|SAC|SACH)\b/,'SAC'],[/\bSPRAY\b/,'SPRAY'],[/\bPED\b/,'PED'],[/\b(REFIL|REF)\b/,'REF'],[/\b(FR|FL|FRASCO)\b/,'FL'],[/\b(SOL|SOLUCAO)\b/,'SOL'],[/\b(XAR|XAROPE)\b/,'XAR'],[/\bGEL\b/,'GEL'],[/\b(SL|SUBLING)\b/,'SL'],[/\bADULTO\b/,'ADU'],[/\b(CR|CREME)\b/,'CR']];
 const nums = t => new Set((String(t).match(/\d+(?:[.,]\d+)?/g)||[]).map(x=>String(parseFloat(x.replace(',','.')))));
 const forms = t => { const n=' '+nTxt(String(t).replace(/(\d)([A-Za-z])/g,'$1 $2').replace(/([A-Za-z])(\d)/g,'$1 $2'))+' '; return new Set(FORM.filter(([re])=>re.test(n)).map(f=>f[1])); };
 function matchProduto(prod, idx){
+  { const ex=idx.aprMarca.has(prod)?prod:idx.aprN.get(nTxt(prod)); if(ex) return {marca:idx.aprMarca.get(ex),apr:ex,conf:'alta'}; }
   const P=nTxt(prod); const marcas=[...idx.byMarca.keys()].sort((a,b)=>b.length-a.length);
   const mk=marcas.find(m=>P.startsWith(nTxt(m)+' ')||P===nTxt(m)); if(!mk) return {marca:null};
   const pc=prod.replace(/\([^)]*\)/g,' ').replace(/\bSUPERA\b/gi,' '); const pn=nums(pc), pf=forms(pc);
@@ -684,37 +881,60 @@ function matchProduto(prod, idx){
     for(const x of pf) if(af.has(x)) v+=1;
     for(const x of DIST){ if(pf.has(x)!==af.has(x)) v-=1.5; }
     return [apr,v]; }).sort((a,b)=>b[1]-a[1]);
+  // a dose (mg, mcg, UI, g) precisa bater: "75MG" não pode casar com a apresentação de 25 mg só porque a caixa tem 30
+  const dz=t=>new Set([...String(t).toUpperCase().matchAll(/((?:\d+(?:[.,]\d+)?\s*[+\/]\s*)*\d+(?:[.,]\d+)?)\s*(MG|MCG|UI|G)\b/g)].flatMap(m=>m[1].split(/[+\/]/).map(x=>String(parseFloat(x.trim().replace(',','.'))))));
+  const pd=dz(pc); if(pd.size){ const f=sc.filter(([apr])=>{ const ad=dz(apr); return !ad.size||[...pd].some(x=>ad.has(x)); }); if(!f.length) return {marca:mk,apr:null,conf:'marca'}; sc.splice(0,sc.length,...f); }
   const best=sc[0][0], bs=sc[0][1], gap=sc.length>1?bs-sc[1][1]:9;
   const conf = bs>=1&&gap>=1 ? 'alta' : bs>=1 ? 'média' : 'marca';
   return {marca:mk, apr: conf==='marca'?null:best, conf};
 }
 function buildIdx(){
-  const md=S.models.UN||S.models.PPP; if(!md) return null;
-  const byMarca=new Map(), byApr=new Map(), byMk=new Map();
+  const md=mdV(); if(!md) return null;
+  const byMarca=new Map(), byApr=new Map(), byMk=new Map(), aprMarca=new Map(), aprN=new Map();
   for(const l of md.lojas.values()){
     for(const r of l.rows){
-      if(!byMarca.has(r.marca)) byMarca.set(r.marca,new Set()); byMarca.get(r.marca).add(r.apr);
-      for(const [map,key] of [[byApr,r.apr],[byMk,r.marca]]){ if(!map.has(key)) map.set(key,new Map()); const m=map.get(key); let o=m.get(l.cnpj); if(!o){ o={l,mat:0,tri:0,tripp:0,mes:0,mespp:0,aberto:0}; m.set(l.cnpj,o); } for(const k of ['mat','tri','tripp','mes','mespp','aberto']) o[k]+=r[k]||0; }
+      if(!byMarca.has(r.marca)) byMarca.set(r.marca,new Set()); byMarca.get(r.marca).add(r.apr); if(!aprMarca.has(r.apr)){ aprMarca.set(r.apr,r.marca); aprN.set(nTxt(r.apr),r.apr); }
+      for(const [map,key] of [[byApr,r.apr],[byMk,r.marca]]){ if(!map.has(key)) map.set(key,new Map()); const m=map.get(key); let o=m.get(l.cnpj); if(!o){ o={l,mat:0,tri:0,tripp:0,mes:0,mespp:0,aberto:0,aprs:new Set()}; m.set(l.cnpj,o); } o.aprs.add(r.apr); for(const k of ['mat','tri','tripp','mes','mespp','aberto']) o[k]+=r[k]||0; }
     } }
   for(const [k,v] of byMarca) byMarca.set(k,[...v]);
   const biCities=new Set([...md.lojas.values()].map(l=>nTxt(l.cidade)+'/'+l.uf));
   const cityLojas=new Map(); for(const l of md.lojas.values()){ const k=nTxt(l.cidade)+'/'+l.uf; if(!cityLojas.has(k)) cityLojas.set(k,[]); cityLojas.get(k).push(l); }
   const lnMarca=new Map(); for(const r of md.rows) if(!lnMarca.has(r.marca)) lnMarca.set(r.marca,md.linhaSet.get(r.set));
-  return {md,un:!!S.models.UN,byMarca,byApr,byMk,biCities,cityLojas,lnMarca};
+  return {md,un:mdVun(),byMarca,byApr,byMk,biCities,cityLojas,lnMarca,aprMarca,aprN};
 }
 // meses do último TRI com compra: mês fechado, mês anterior e o 1º mês do TRI (TRI − os dois)
 function mesesTri(o){ const m3=Math.max(0,Math.round((o.tri-o.mes-o.mespp)*100)/100); return (o.mes>0?1:0)+(o.mespp>0?1:0)+(m3>0?1:0); }
 // rótulos dos 3 meses do TRI (ex.: ago, set, out) a partir do mês de referência
-function triLabs(){ const [y,m]=S.cfg.ref.split('-').map(Number); return [2,1,0].map(k=>MES[new Date(y,m-1-k,1).getMonth()]); }
+function triLabs(){ const [y,m]=refVenc().split('-').map(Number); return [2,1,0].map(k=>MES[new Date(y,m-1-k,1).getMonth()]); }
 // compras mês a mês: [1º mês do TRI, mês anterior, último mês fechado]
 function triMeses(o){ const m3=Math.max(0,Math.round((o.tri-o.mes-o.mespp)*100)/100); return [m3,o.mespp||0,o.mes||0]; }
 const fmtQ = v => { v=Math.round(v||0); return V.un ? v.toLocaleString('pt-BR')+' un' : 'R$ '+v.toLocaleString('pt-BR'); };
-function triChips(o){ const lb=triLabs(), q=triMeses(o);
-  return `<span class="tm">${q.map((v,i)=>`<span class="tmc ${v>0?'on':''}" title="${lb[i]}: ${v>0?fmtQ(v):'sem compra'}"><i>${lb[i]}</i>${v>0?fmtQ(v):'—'}</span>`).join('')}</span><span class="mini tmt">total ${fmtQ(o.tri)}</span>`; }
-function freqOf(o){ if(!(o.tri>0)) return null; const n=mesesTri(o); if(n>=3) return 'mensal'; if(n===2) return 'frequente'; return null; }
+function triChips(o){ const h=hist6(o);
+  if(h){ const R=V.hf.R; const lb=h.map((_,i)=>MES[(R-5+i)%12]); const t=h.reduce((a,b)=>a+b,0);
+    return `<span class="tm">${h.map((v,i)=>`<span class="tmc ${v>0?'on':''}" title="${lb[i]}: ${v>0?Math.round(v)+' un':'sem venda'}"><i>${lb[i]}</i>${v>0?Math.round(v):'—'}</span>`).join('')}</span><span class="mini tmt">${h.filter(v=>v>0).length} de 6 meses · ${Math.round(t).toLocaleString('pt-BR')} un</span>`; }
+  const lb=triLabs(), q=triMeses(o);
+  return `<span class="tm">${q.map((v,i)=>`<span class="tmc ${v>0?'on':''}" title="${lb[i]}: ${v>0?fmtQ(v):'sem venda'}"><i>${lb[i]}</i>${v>0?fmtQ(v):'—'}</span>`).join('')}</span><span class="mini tmt">total ${fmtQ(o.tri)}</span>`; }
+function freqOf(o){ if(!(o.tri>0)) return null; const h=hist6(o);
+  if(h){ const n6=h.filter(v=>v>0).length, n3=h.slice(3).filter(v=>v>0).length; o.n6=n6; if(n6<V.min6||n3<1) return null; return n6>=5?'mensal':'frequente'; }
+  const n=mesesTri(o); if(n>=3) return 'mensal'; if(n===2) return 'frequente'; return null; }
 function computeVenc(){
-  const idx=buildIdx(); const hoje=new Date(); const prodCache=new Map();
-  const res=V.rows.map((it,i)=>{
+  const idx=buildIdx(); V.hf=idx?histFonte():null; const hoje=new Date(); const prodCache=new Map(); const distCache=new Map(); const giroLab=fonteGiro()+' da loja (média do TRI '+PV_().triR+')'; const baixadas=new Set(Object.keys(S.cache).filter(c=>sit(c)==='BAIXADA'));
+  const vencIt=V.fonte==='parado'?[]:V.rows.map((it,i)=>[it,i]).filter(([it])=>noPrazo(it));
+  const parSet=new Set(V.parado.map(pkey)); const items=[];
+  V.estDest=new Map();
+  if(idx){ const est=new Map();
+    const add=(it,q,par)=>{ const cn=it.cnpj||(baseOrigem(it)||{}).cnpj; if(!cn||!(q>0)) return;
+      if(!prodCache.has(it.prod)) prodCache.set(it.prod,matchProduto(it.prod,idx)); const pm=prodCache.get(it.prod); if(!pm.marca) return;
+      const k=cn+'\t'+(pm.apr||pm.marca); const e=est.get(k)||{est:0,lotes:0}; if(par) e.est=Math.max(e.est,q); else { e.lotes+=q; e.est=Math.max(e.est,it.est||0); } est.set(k,e); };
+    for(const it of V.rows) add(it,it.saldo,false); for(const p_ of V.parado) add(p_,p_.saldo,true);
+    if(V.estq&&V.estq.length){ const tot=new Map();
+      for(const e of V.estq){ if(!prodCache.has(e.prod)) prodCache.set(e.prod,matchProduto(e.prod,idx)); const pm=prodCache.get(e.prod); if(!pm.marca) continue; const k=e.cnpj+'\t'+(pm.apr||pm.marca); tot.set(k,(tot.get(k)||0)+Math.max(0,e.q)); }
+      for(const [k,v] of tot){ const e=est.get(k)||{est:0,lotes:0}; e.est=Math.max(e.est,v); est.set(k,e); } }
+    for(const [k,e] of est) V.estDest.set(k,Math.max(e.est,e.lotes)); }
+  for(const [it,i] of vencIt){ it.tipo='venc'; items.push([it,i]); }
+  if(V.fonte!=='venc'){ const vs=new Map(); for(const [it] of vencIt) vs.set(pkey(it),(vs.get(pkey(it))||0)+it.saldo);
+    V.parado.forEach((p_,j)=>{ const rest=p_.saldo-(vs.get(pkey(p_))||0); if(rest>0) items.push([rest===p_.saldo?p_:Object.assign({},p_,{saldo:rest,parcial:p_.saldo}),100000+j]); }); }
+  const res=items.map(([it,i])=>{
     const o={i,it}; const bo=baseOrigem(it); o.base=bo;
     let org;
     o.ufAmb=!!it.ufAmb;
@@ -726,7 +946,8 @@ function computeVenc(){
       if(!org.cidade && it.uf) for(const part of String(it.loja).split(/\s*-\s*/)){ const cp=cidPorUF(part); if(cp[it.uf]){ org={cidade:cp[it.uf],bairro:''}; break; } } }
     o.cidade=org.cidade; o.bairroHint=org.bairro;
     o.coord=org.cidade?cityCoord(org.cidade,it.uf):null;
-    const vd=vDate(it.val); o.meses=vd?Math.max(0.25,(vd-hoje)/(864e5*30.4)):1; o.vencida=vd&&vd<hoje;
+    o.tipo=it.tipo||'venc'; o.parado90=o.tipo==='venc'&&parSet.has(pkey(it));
+    const vd=vDate(it.val); o.meses=o.tipo==='parado'?V.horP:(vd?Math.max(0.25,(vd-hoje)/(864e5*30.4)):1); o.vencida=vd&&vd<hoje;
     o.valor=it.saldo*(it.pu||it.cu||0); o.custo=it.saldo*(it.cu||0);
     if(!idx){ o.status='nd'; o.cands=[]; return o; }
     if(!prodCache.has(it.prod)) prodCache.set(it.prod,matchProduto(it.prod,idx)); const pm=prodCache.get(it.prod); o.pm=pm;
@@ -741,17 +962,24 @@ function computeVenc(){
     if(!o.oResp && o.ln){ const n=new Map(); for(const l of (idx.cityLojas.get(org.cidade+'/'+it.uf)||[])){ const r=l.resp[o.ln]; if(r){ const k=r.gd+'|'+r.pv; const e=n.get(k)||{r,c:0}; e.c++; n.set(k,e); } }
       const b=[...n.values()].sort((a,b)=>b.c-a.c)[0]; o.oResp=b?b.r:null; }
     const pool = pm.apr ? idx.byApr.get(pm.apr) : idx.byMk.get(pm.marca);
-    const cands=[];
-    for(const [cnpj,x] of (pool||new Map())){ if(o.srcCnpjs.has(cnpj)) continue; if(sit(cnpj)==='BAIXADA') continue;
-      const f=freqOf(x); if(!f) continue; const l=x.l; const dc=cityCoord(l.cidade,l.uf);
-      const same=org.cidade && nTxt(l.cidade)===org.cidade && l.uf===it.uf;
-      const d= same?0 : km(o.coord,dc);
-      const avg=x.tri/3;
+    let cands=[];
+    const dk=(org.cidade||'?'+it.loja)+'/'+it.uf; let dmap=distCache.get(dk); if(!dmap){ dmap=new Map(); distCache.set(dk,dmap); }
+    for(const [cnpj,x] of (pool||new Map())){ if(o.srcCnpjs.has(cnpj)) continue; if(baixadas.has(cnpj)) continue;
+      if(x._f===undefined) x._f=freqOf(x); const f=x._f; if(!f) continue; const l=x.l;
+      let d=dmap.get(l);
+      if(d===undefined){ if(l._co===undefined){ l._co=cityCoord(l.cidade,l.uf); l._cn=nTxt(l.cidade); }
+        d=(org.cidade && l._cn===org.cidade && l.uf===it.uf) ? 0 : km(o.coord,l._co); dmap.set(l,d); }
+      const avg=x.tri/3; const mUF=l.uf===it.uf, talvez=o.talvez.has(cnpj);
       const rr=l.resp[o.ln]; const mPV=!!(o.oResp&&rr&&rr.pv===o.oResp.pv), mGD=!!(o.oResp&&rr&&rr.gd===o.oResp.gd);
-      cands.push({l,x,f,avg,d,mUF:l.uf===it.uf,mPV,mGD,talvez:o.talvez.has(cnpj)}); }
-    cands.sort((a,b)=> (b.mUF-a.mUF) || (a.talvez-b.talvez) || ((a.d??1e9)-(b.d??1e9)) || ((a.f==='mensal'?0:1)-(b.f==='mensal'?0:1)) || (b.avg-a.avg));
+      const estD=V.estDest.get(l.cnpj+'\t'+(pm.apr||pm.marca))||0;
+      cands.push({l,x,f,avg,d,mUF,mPV,mGD,talvez,estD,_k:(mUF?0:4e9)+(talvez?2e9:0)+Math.min(d??99999,99999)*1e4+(f==='mensal'?0:5000)-Math.min(avg,4999)}); }
+    cands.sort((a,b)=>a._k-b._k);
+    // guarda as 60 mais próximas + as do mesmo PV/GD (para os escopos por setor e distrital)
+    o.nCands=cands.length; if(cands.length>60) cands=cands.filter((c,j)=>j<60||c.mPV||c.mGD);
     // distribui o saldo pelas lojas mais próximas que absorvem até o vencimento
-    o.vendeOrigem = it.saldo>0 && it.g30>0 && it.g30*o.meses>=it.saldo;
+    const xo=o.srcBI&&pool?pool.get(o.srcBI.cnpj):null;
+    if(it.g30>0){ o.giroO=it.g30; o.giroF='planilha (giro 30 dias)'; } else if(xo&&idx.un){ o.giroO=Math.round(xo.tri/3*10)/10; o.giroF=giroLab; } else { o.giroO=0; o.giroF=xo?'carregue o BI em unidades':'loja sem venda do produto no BI'; }
+    o.vendeOrigem = it.saldo>0 && o.giroO>0 && o.giroO*o.meses>=it.saldo;
     o.cands=cands; o.aprKey=pm.apr||pm.marca; return o; });
   allocate(res);
   V.res=res; V.un=idx?idx.un:false;
@@ -761,12 +989,13 @@ function computeVenc(){
    - entre destinos quase tão próximos quanto o mais próximo (até +15 km ou +25 %), prefere a loja que já recebe outro item da mesma loja de origem e, depois, da mesma cidade de origem. */
 function allocate(res){
   const capLeft=new Map(); const usedStore=new Map(), usedCity=new Map();
-  const capOf=(c,o)=>{ const k=c.l.cnpj+'|'+o.aprKey; if(!capLeft.has(k)) capLeft.set(k,Math.max(1,Math.floor(c.avg*o.meses*V.sim.cap))); return k; };
+  const capOf=(c,o)=>{ const k=c.x; if(!capLeft.has(k)) capLeft.set(k,Math.max(0,Math.floor(c.avg*o.meses*V.sim.cap-(c.estD||0)))); return k; };
   const oKey=o=>o.it.loja+'/'+o.it.uf, cKey=o=>(o.cidade||o.it.loja)+'/'+o.it.uf;
   const todo=res.filter(o=>o.cands&&o.it.saldo>0&&!o.vendeOrigem);
   // origens com mais itens primeiro; dentro da origem, itens com menos opções primeiro e maior valor
   const nPorOrigem=new Map(); for(const o of todo) nPorOrigem.set(oKey(o),(nPorOrigem.get(oKey(o))||0)+1);
-  todo.sort((a,b)=>(nPorOrigem.get(oKey(b))-nPorOrigem.get(oKey(a))) || oKey(a).localeCompare(oKey(b)) || (a.cands.length-b.cands.length) || (b.valor-a.valor));
+  const pri=o=>o.tipo==='parado'?2:o.parado90?0:1;
+  todo.sort((a,b)=>(pri(a)-pri(b)) || (pri(a)===2 ? (b.valor-a.valor) : 0) || (nPorOrigem.get(oKey(b))-nPorOrigem.get(oKey(a))) || oKey(a).localeCompare(oKey(b)) || (a.cands.length-b.cands.length) || (b.valor-a.valor));
   // fases: normal = uma só; cascata = primeiro a mesma cidade (todos os itens), depois a sobra para outras cidades da mesma distrital
   const fases = V.sim._force==='cascata' ? ['cidade','distrOut'] : [null];
   for(const o of todo){ for(const c of o.cands){ c.give=0; c.hub=0; c.fase=0; } o._rem=o.it.saldo; }
@@ -796,15 +1025,22 @@ function allocate(res){
     o.top=top; o.alt=o.vendeOrigem?o.cands[0]:null;
     o.temSetor=it.saldo>0&&!o.vendeOrigem&&o.cands.some(c=>c.mPV&&kmOK(c)); o.temDistr=it.saldo>0&&!o.vendeOrigem&&o.cands.some(c=>c.mGD&&kmOK(c)); }
 }
-const ST_LAB={setor:'Remanejar no mesmo setor (PV)',distr:'Remanejar na mesma distrital (GD)',cid:'Remanejar na mesma cidade',uf:'Remanejar no estado',ouf:'Remanejar p/ outro estado',org:'Vende na própria loja',sem:'Sem loja compradora',esc:'Fora do escopo simulado',zero:'Sem saldo',nd:'Produto fora do BI'};
+const ST_LAB={setor:'Remanejar no mesmo setor (PV)',distr:'Remanejar na mesma distrital (GD)',cid:'Remanejar na mesma cidade',uf:'Remanejar no estado',ouf:'Remanejar p/ outro estado',org:'Vende na própria loja',sem:'Sem loja que venda',esc:'Fora do escopo simulado',zero:'Sem saldo',nd:'Produto fora do BI'};
 const ST_CLS={setor:'cid',distr:'cid',cid:'cid',uf:'uf',ouf:'ouf',org:'org',sem:'sem',esc:'nd',zero:'nd',nd:'nd'};
 const fmtKm = d => d==null?'distância ?':(d<1?'mesma cidade':'≈ '+Math.round(d).toLocaleString('pt-BR')+' km');
 const fmtD = s => !s?'–' : s.length===7 ? MES[+s.slice(5,7)-1]+'/'+s.slice(2,4) : s.slice(8,10)+'/'+s.slice(5,7)+'/'+s.slice(2,4);
 function vDate(s){ if(!s) return null; if(s.length===7) return new Date(+s.slice(0,4),+s.slice(5,7)-1,1,12); return new Date(s+'T12:00:00'); }
 function vFiltered(){ const F=V.f, q=nTxt(V.q);
-  return V.res.filter(o=>{ if(F.uf.size&&!F.uf.has(o.it.uf)) return false; if(F.marca.size&&!F.marca.has(o.pm?.marca||'(fora do BI)')) return false; if(F.status.size&&!(F.status.has(o.status)||(F.status.has('setor')&&o.temSetor)||(F.status.has('distr')&&o.temDistr))) return false; if(F.orig.size&&!F.orig.has(o.it.loja)) return false;
+  return V.res.filter(o=>{ if(F.uf.size&&!F.uf.has(o.it.uf)) return false; if(F.marca.size&&!F.marca.has(o.pm?.marca||'(fora do BI)')) return false; if(F.status.size&&!(F.status.has(o.status)||(F.status.has('setor')&&o.temSetor)||(F.status.has('distr')&&o.temDistr))) return false; if(F.orig.size&&!F.orig.has(o.it.loja)) return false; if(F.pv.size&&!F.pv.has(o.oResp?o.oResp.pv:'')) return false; if(F.gd.size&&!F.gd.has(o.oResp?o.oResp.gd:'')) return false;
     if(q && !nTxt(o.it.loja+' '+o.it.prod+' '+o.cidade+' '+(o.top?o.top.l.cidade+' '+o.top.l.bairro:'')).includes(q)) return false; return true; }); }
-V.modo='item'; V.sim={escopo:'todos',cap:1,km:0};
+V.modo='item'; V.parado=[]; V.cob=[]; V.fonte='venc'; V.horP=3; V.paradoFile=''; V.cobFile='';
+const FONTE_LAB={venc:'A vencer',parado:'Sem giro',ambos:'Ambos'};
+const pkey = it => (it.cnpj||nTxt(it.loja))+'|'+nTxt(it.prod);
+try{ const pz=JSON.parse(localStorage.getItem('sj_prazo')||'{}'); V.prazo=pz.dias>0?pz.dias:100; V.inclVenc=!!pz.venc; }catch(e){ V.prazo=100; V.inclVenc=false; }
+V.lim=300;
+const diasV = it => { const d=vDate(it.val); return d ? Math.ceil((d-new Date(new Date().toDateString()))/864e5) : null; };
+const noPrazo = it => { const d=diasV(it); if(d==null) return false; if(d<0) return V.inclVenc; return d<=V.prazo; };
+function salvaPrazo(){ try{ localStorage.setItem('sj_prazo',JSON.stringify({dias:V.prazo,venc:V.inclVenc})); }catch(e){} } try{ V.min6=+localStorage.getItem('sj_min6')||3; }catch(e){ V.min6=3; } V.sim={escopo:'todos',cap:1,km:0};
 const ESC_LAB={cidade:'mesma cidade',setor:'mesmo setor (PV)',distrital:'mesma distrital (GD)',estado:'mesmo estado',todos:'todos os estados'};
 const REM_ST=['cid','setor','distr','uf','ouf'];
 function escEf(){ if(V.sim._force) return V.sim._force; const r=[...V.f.status].filter(k=>REM_ST.includes(k));
@@ -849,16 +1085,23 @@ function renderEnvios(list){
         <td>${nivel==='loja'?dot(e.cnpj):''}${e.destHtml}${e.destSub?`<span class="sub">${esc(e.destSub)}</span>`:`<span class="sub">${e.lojasD.size} loja(s) de destino</span>`}</td>
         <td class="r">${fmtKm(e.d)}</td><td class="r"><b>${e.itens.length}</b>${e.itens.length>1?' <span class="pill pos sm">junto</span>':''}</td><td class="r">${e.un} un</td><td class="r">${fmtR(e.valor,'PPP')}</td>
         <td class="mini">${esc([...new Set(e.itens.map(x=>x.o.pm?.marca||x.o.it.prod))].join(', '))}</td></tr>`;
-      if(op){ h+=`<tr class="cand-h"><td colspan="2">${e.itens.length} ${e.itens.length>1?'itens':'item'} neste envio</td><td class="r">Validade</td><td></td><td class="r">Qtd</td><td class="r">Valor</td><td>Destino comprou (último trimestre)</td></tr>`;
-        h+=e.itens.map(({o,c},j)=>`<tr class="cand${j===e.itens.length-1?' last':''}"><td colspan="2"><b>${esc(o.it.prod)}</b>${nivel==='cidade'?`<span class="sub">${esc(o.it.loja)}${o.base&&o.base.cod?' (loja '+esc(o.base.cod)+')':''} → ${esc(lojaLab(c.l))}${blCod(c.l.cnpj)?' (loja '+esc(blCod(c.l.cnpj))+')':''}</span>`:`<span class="sub">filial ${esc(o.it.fil)} · saldo ${o.it.saldo} un na origem</span>`}</td><td class="r">${fmtD(o.it.val)}${o.vencida?' <span class="pill neg sm">vencido</span>':''}</td><td></td><td class="r"><b>${c.give} un</b></td><td class="r">${fmtR(c.give*(o.it.pu||o.it.cu||0),'PPP')}</td><td class="mini"><span class="fq ${c.f==='mensal'?'m':'r'}">${c.f}</span> ${triChips(c.x)}</td></tr>`).join(''); }
+      if(op){ h+=`<tr class="cand-h"><td colspan="2">${e.itens.length} ${e.itens.length>1?'itens':'item'} neste envio</td><td class="r">Validade</td><td></td><td class="r">Qtd</td><td class="r">Valor</td><td>Destino vendeu (último trimestre)</td></tr>`;
+        h+=e.itens.map(({o,c},j)=>`<tr class="cand${j===e.itens.length-1?' last':''}"><td colspan="2"><b>${esc(o.it.prod)}</b>${nivel==='cidade'?`<span class="sub">${esc(o.it.loja)}${o.base&&o.base.cod?' (loja '+esc(o.base.cod)+')':''} → ${esc(lojaLab(c.l))}${blCod(c.l.cnpj)?' (loja '+esc(blCod(c.l.cnpj))+')':''}</span>`:`<span class="sub">filial ${esc(o.it.fil)} · saldo ${o.it.saldo} un na origem</span>`}</td><td class="r">${fmtD(o.it.val)}${o.vencida?' <span class="pill neg sm">vencido</span>':''}</td><td></td><td class="r"><b>${c.give} un</b></td><td class="r">${fmtR(c.give*(o.it.pu||o.it.cu||0),'PPP')}</td><td class="mini"><span class="fq ${c.f==='mensal'?'m':'r'}">${c.x.n6!=null?c.x.n6+' de 6 meses':c.f}</span> ${triChips(c.x)}</td></tr>`).join(''); }
       return h; }).join('')}</tbody>
   </table><div class="foot">${es.length} envios · clique no envio para ver os itens · ${nivel==='cidade'?'agrupado por cidade de origem e de destino':'agrupado por loja de origem e loja de destino'}</div></div>`;
 }
 V.esort='n'; V.edir=-1; V.eopen=new Set();
 function renderVenc(){
-  if(!V.rows.length) return `<div class="empty"><h2>Nenhuma planilha de vencimentos carregada</h2>Carregue a planilha de produtos com validade curta (colunas Data Vencimento ou Mês Ano, Nome Loja ou Filial, Cod Filial, Nome Produto ou DescProduto, Saldo, Giro 30…) pelo botão <b>Carregar planilhas</b>; o agente reconhece o arquivo sozinho.<br>Para sugerir destinos ele usa as compras das lojas no BI: carregue também a extração em Unidades.</div>`;
-  if(!S.models.UN && !S.models.PPP) return `<div class="empty"><h2>Falta a extração do BI</h2>Os vencimentos foram carregados (${V.rows.length} itens). Para sugerir para onde remanejar, carregue a extração do BI da rede, de preferência em Unidades.</div>`;
+  if(!V.rows.length&&!V.parado.length) return `<div class="empty"><h2>Nenhuma planilha de vencimentos ou de estoque parado carregada</h2>Carregue a planilha de produtos com validade curta (colunas Data Vencimento ou Mês Ano, Nome Loja ou Filial, Cod Filial, Nome Produto, Saldo ou Qtde. Saldo PV, CNPJ Loja…) pelo botão <b>Carregar planilhas</b>; o agente reconhece o arquivo sozinho.<br>Para sugerir destinos ele usa o sell-out (venda) das lojas no BI: carregue também a extração em Unidades.</div>`;
+  if(!mdV()) return `<div class="empty"><h2>Falta a venda das lojas</h2>Os vencimentos foram carregados (${V.rows.length} itens). Para sugerir para onde remanejar, carregue o relatório de venda da rede (ou a extração do IQVIA em Unidades).</div>`;
   if(!V.res) computeVenc();
+  const nVenc=V.rows.filter(it=>{ const d=diasV(it); return d!=null&&d<0; }).length, nPrazo=V.res.filter(o=>o.tipo==='venc').length, nPar=V.res.filter(o=>o.tipo==='parado').length;
+  const temV=V.rows.length>0, temP=V.parado.length>0;
+  const fonteSeg=temP?`<b style="font-size:13px">Analisar</b><div class="seg">${(temV?['venc','parado','ambos']:['parado']).map(k=>`<button class="${V.fonte===k?'on':''}" data-fonte="${k}">${FONTE_LAB[k]}</button>`).join('')}</div>`:'';
+  const prazoBar=`<div class="bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px">
+    ${fonteSeg}${V.fonte==='parado'?'':prazoCtl(temP?'10px':'0')}
+    <span class="mini" style="margin-left:auto">${V.fonte!=='parado'?(()=>{ const vs=V.rows.map(r=>r.val).filter(Boolean).sort(); const ate=new Date(Date.now()+V.prazo*864e5).toLocaleDateString('pt-BR'); const ult=vs.length?' · a planilha vai até '+fmtD(vs[vs.length-1]):''; return nPrazo===V.rows.length?`<b>todos os ${nPrazo.toLocaleString('pt-BR')}</b> itens da planilha vencem até ${ate}${ult}`:`<b>${nPrazo.toLocaleString('pt-BR')}</b> de ${V.rows.length.toLocaleString('pt-BR')} itens vencem até ${ate}${ult}`; })():''}${V.fonte==='ambos'?' · ':''}${V.fonte!=='venc'?`<b>${nPar.toLocaleString('pt-BR')}</b> itens sem giro há 90 dias${V.fonte==='ambos'?' (fora os que já vencem)':''}`:''}</span></div>`;
+  if(!V.res.length) return prazoBar+`<div class="empty"><h2>${V.fonte==='parado'?'Nenhum item sem giro':'Nenhum item vence nos próximos '+V.prazo+' dias'}</h2>${V.fonte==='parado'?'':'Aumente o prazo acima.'}</div>`;
   const list=vFiltered();
   const sk={val:o=>o.it.val,loja:o=>o.it.loja,prod:o=>o.it.prod,saldo:o=>o.it.saldo,valor:o=>o.valor,dist:o=>o.top?(o.top.d??9e9):9e10,st:o=>o.status}[V.sort]||(o=>o.it.val);
   list.sort((a,b)=>{ const x=sk(a),y=sk(b); return (typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*V.dir || b.valor-a.valor; });
@@ -866,7 +1109,9 @@ function renderVenc(){
   const un=sum(list,o=>o.it.saldo), val=sum(list,o=>o.valor);
   const rem=list.filter(o=>o.status==='cid'||o.status==='uf'||o.status==='ouf'), org=list.filter(o=>o.status==='org'), sem=list.filter(o=>o.status==='sem');
   const ufs=[...new Set(V.res.map(o=>o.it.uf))].sort(), marcas=[...new Set(V.res.map(o=>o.pm?.marca||'(fora do BI)'))].sort(), lojasO=[...new Set(V.res.map(o=>o.it.loja))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
-  const cnt=k=>k==='setor'?V.res.filter(o=>o.temSetor).length:k==='distr'?V.res.filter(o=>o.temDistr).length:V.res.filter(o=>o.status===k).length;
+  const cntSt=new Map(), cntMk=new Map(), cntOr=new Map(); let nSet=0,nDis=0;
+  for(const o of V.res){ cntSt.set(o.status,(cntSt.get(o.status)||0)+1); const mk=o.pm?.marca||'(fora do BI)'; cntMk.set(mk,(cntMk.get(mk)||0)+1); cntOr.set(o.it.loja,(cntOr.get(o.it.loja)||0)+1); if(o.temSetor) nSet++; if(o.temDistr) nDis++; }
+  const cnt=k=>k==='setor'?nSet:k==='distr'?nDis:(cntSt.get(k)||0);
   const th=(k,lab,r)=>`<th class="${r?'r ':''}${V.sort===k?'sorted':''}" data-vsort="${k}">${lab}${V.sort===k?(V.dir<0?' ▼':' ▲'):''}</th>`;
   const semCidade=V.res.filter(o=>!o.cidade).length, ufConf=V.res.filter(o=>o.ufAmb).length;
   const avisoOrig = (semCidade||ufConf) ? `<div class="note">${semCidade?`<b>${semCidade} itens</b> sem cidade de origem identificada (sem distância)`:''}${semCidade&&ufConf?' · ':''}${ufConf?`<b>${ufConf} itens</b> com cidade de mesmo nome em mais de um estado: UF definida pelo PV/lojas da rede, conferir`:''}</div>` : '';
@@ -884,7 +1129,8 @@ function renderVenc(){
   const simPanel=`<div class="card sim">
     <div class="sim-h"><b>Simulação de remanejamento</b>
       <span class="mini">Escopo</span><div class="seg">${[['cidade','Mesma cidade'],['estado','Mesmo estado'],['todos','Todos']].map(([k,l])=>`<button class="${V.sim.escopo===k?'on':''}" data-sesc="${k}">${l}</button>`).join('')}</div>
-      <span class="mini">Cada loja recebe até</span><div class="seg">${[[1,'1×'],[1.5,'1,5×'],[2,'2×']].map(([k,l])=>`<button class="${V.sim.cap===k?'on':''}" data-scap="${k}">${l}</button>`).join('')}</div><span class="mini">o que compra até a validade</span>
+      <span class="mini">Cada loja recebe até</span><div class="seg">${[[1,'1×'],[1.5,'1,5×'],[2,'2×']].map(([k,l])=>`<button class="${V.sim.cap===k?'on':''}" data-scap="${k}">${l}</button>`).join('')}</div><span class="mini">o que vende até a validade</span>
+      ${V.hf?`<span class="mini">Destino vendeu em pelo menos</span><div class="seg">${[2,3,4,5].map(k=>`<button class="${V.min6===k?'on':''}" data-smin="${k}">${k}</button>`).join('')}</div><span class="mini">dos últimos 6 meses</span>`:''}
       <span class="mini">Distância máx.</span><div class="seg">${[[0,'Sem limite'],[30,'30 km'],[100,'100 km'],[200,'200 km']].map(([k,l])=>`<button class="${V.sim.km===k?'on':''}" data-skm="${k}">${l}</button>`).join('')}</div></div>
     <div class="sim-n">
       <div><div class="l">Em risco hoje</div><div class="v">${fmtR(T,'PPP')}</div><div class="mini">${unT} un · custo ${fmtR(Tc,'PPP')}</div></div>
@@ -897,59 +1143,75 @@ function renderVenc(){
       <div class="red"><div class="l">Redução do risco</div><div class="v pos">${pct(TR+OG).toLocaleString('pt-BR')} %</div><div class="mini">só transferências: ${pct(TR).toLocaleString('pt-BR')} %</div></div>
     </div>
     <div class="sim-bar" title="verde escuro = transferido · verde claro = vende na própria loja · vermelho = continua em risco"><i style="width:${pct(TR)}%;background:#15803d"></i><i style="width:${pct(OG)}%;background:#86c99a"></i><i style="width:${Math.max(0,100-pct(TR)-pct(OG))}%;background:#e5a3a3"></i></div>
-    <div class="mini" style="margin-top:6px">${ativos.some(o=>!o.it.pu)?'<b>A planilha não traz preço de venda: os valores em destaque estão a custo (Custo Total ÷ saldo).</b>':'Valores a preço de venda (Preço Unitário × saldo) e, menores, a custo.'} Considera os filtros aplicados. Itens fora do BI, sem compradora ou com sobra continuam em risco.</div>
+    <div class="mini" style="margin-top:6px">${ativos.some(o=>!o.it.pu)?'<b>A planilha não traz preço de venda: os valores em destaque estão a custo (Custo Total ÷ saldo).</b>':'Valores a preço de venda (Preço Unitário × saldo) e, menores, a custo.'} Considera os filtros aplicados. Itens fora do BI, sem loja vendedora ou com sobra continuam em risco.</div>
   </div>`;
-  const baseWarn = B.rows.length ? '' : `<div class="hint" style="background:#fdefd3;border-color:#f0c070"><b>Base de lojas da rede não carregada.</b> Sem ela os destinos aparecem só por cidade e bairro, sem o número da loja, e a loja de origem é estimada pelo nome. Carregue a planilha base_lojas.xlsx (Cód. · Loja · CNPJ · Endereço) pelo botão <b>Base de lojas</b> no topo.</div>`;
-  return `${baseWarn}${simPanel}<div class="kpis">
-    <div class="kpi"><div class="l">Itens a vencer</div><div class="v">${list.length} un</div><div class="d">${un.toLocaleString('pt-BR')} un em saldo · ${new Set(list.map(o=>o.it.loja)).size} lojas</div></div>
+  const baseWarn = B.rows.length ? '' : `<div class="hint" style="background:#fdefd3;border-color:#f0c070"><b>Base de lojas da rede não carregada.</b> Sem ela os destinos aparecem só por cidade e bairro, sem o número da loja, e a loja de origem é estimada pelo nome. Carregue a planilha base_lojas.xlsx (Cód. · Loja · CNPJ · Endereço) pelo botão <b>Carregar planilhas</b> no topo.</div>`;
+  return `${prazoBar}${baseWarn}${simPanel}<div class="kpis">
+    <div class="kpi"><div class="l">${V.fonte==='venc'?'Itens a vencer':V.fonte==='parado'?'Itens sem giro':'Itens em risco'}</div><div class="v">${list.length.toLocaleString('pt-BR')} un</div><div class="d">${un.toLocaleString('pt-BR')} un em saldo · ${new Set(list.map(o=>o.it.loja)).size} lojas</div></div>
     <div class="kpi"><div class="l">Mesma cidade</div><div class="v">${list.filter(o=>o.status==='cid').length} un</div><div class="d">${fmtRk(sum(list.filter(o=>o.status==='cid'),o=>o.valor),'PPP')} · transferência entre lojas da cidade</div></div>
     <div class="kpi"><div class="l">Remanejar (total)</div><div class="v">${rem.length} un</div><div class="d">${fmtRk(sum(rem,o=>o.valor),'PPP')} · ${rem.filter(o=>o.status==='cid').length} un na mesma cidade · ${rem.filter(o=>o.status!=='ouf').length} un no estado</div></div>
-    <div class="kpi"><div class="l">Vende na própria loja</div><div class="v">${org.length} un</div><div class="d">giro 30 dias cobre o saldo até vencer</div></div>
-    <div class="kpi"><div class="l">Sem loja compradora</div><div class="v">${sem.length} un</div><div class="d">${fmtRk(sum(sem,o=>o.valor),'PPP')} · ${sem.filter(o=>!o.lotado).length} sem compradora frequente · ${sem.filter(o=>o.lotado).length} com compradoras já abastecidas por outras origens</div></div>
+    <div class="kpi"><div class="l">Vende na própria loja</div><div class="v">${org.length} un</div><div class="d">venda da loja cobre o saldo até vencer</div></div>
+    <div class="kpi"><div class="l">Sem loja que venda</div><div class="v">${sem.length} un</div><div class="d">${fmtRk(sum(sem,o=>o.valor),'PPP')} · ${sem.filter(o=>!o.lotado).length} sem venda frequente na rede · ${sem.filter(o=>o.lotado).length} com vendedoras já abastecidas por outras origens</div></div>
   </div>
   ${avisoOrig}
   <div class="bar">
     ${msel('v_status','Situação','situações',['cid','distr','uf','ouf','org','sem','esc','zero','nd'].filter(k=>cnt(k)).map(k=>[k,ST_LAB[k],cnt(k)+' itens']))}
-    ${msel('v_marca','Produtos','produtos',marcas.map(m=>[m,m,V.res.filter(o=>(o.pm?.marca||'(fora do BI)')===m).length+' itens']))}
+    ${msel('v_marca','Produtos','produtos',marcas.map(m=>[m,m,(cntMk.get(m)||0)+' itens']))}
     <div class="chips"><button class="chip ${!V.f.uf.size?'on':''}" data-vuf="">Todas UF</button>${ufs.map(u=>`<button class="chip ${V.f.uf.has(u)?'on':''}" data-vuf="${u}">${u}</button>`).join('')}</div>
-    ${msel('v_orig','Loja origem','lojas',lojasO.map(x=>[x,x,V.res.filter(o=>o.it.loja===x).length+' itens']))}
+    ${msel('v_orig','Loja origem','lojas',lojasO.map(x=>[x,x,(cntOr.get(x)||0)+' itens']))}
+    ${(()=>{ const pvC=new Map(), gdC=new Map(); for(const o of V.res){ if(!o.oResp) continue; pvC.set(o.oResp.pv,(pvC.get(o.oResp.pv)||0)+1); gdC.set(o.oResp.gd,(gdC.get(o.oResp.gd)||0)+1); }
+      return msel('v_gd','GD origem','GDs',[...gdC].sort().map(([g,n])=>[g,titulo(nome(g)),n+' itens']))+msel('v_pv','PV origem','PVs',[...pvC].sort().map(([p_,n])=>[p_,titulo(nome(p_)),n+' itens'])); })()}
     <input type="search" id="vq" placeholder="Buscar loja, produto, cidade…" value="${esc(V.q)}">
-    <button class="btn" id="vexp" style="padding:6px 11px;font-size:12px" title="Remanejamento de toda a rede e itens que ficam na loja">Exportar geral (.xlsx)</button><button class="btn" id="vexpGd" style="padding:6px 11px;font-size:12px" title="Um arquivo .xlsx para cada GD, todos num .zip, para enviar às equipes">Exportar por GD (.zip)</button>
+    <button class="btn" id="vexp" style="padding:6px 11px;font-size:12px" title="Remanejamento de toda a rede e itens que ficam na loja">Exportar geral (.xlsx)</button><button class="btn" id="vexpGd" style="padding:6px 11px;font-size:12px" title="Um arquivo .xlsx para cada GD, todos num .zip, para enviar às equipes">Exportar por GD (.zip)</button><button class="btn" id="vexpPv" style="padding:6px 11px;font-size:12px" title="Um arquivo .xlsx para cada setor (PV), todos num .zip: o que sai e o que chega nas lojas do setor">Exportar por setor (.zip)</button>
   </div>
   <div class="bar"><span class="mini">Ver por:</span><div class="seg">${[['item','Item'],['loja','Envio loja → loja'],['cidade','Envio cidade → cidade']].map(([k,l])=>`<button class="${V.modo===k?'on':''}" data-vmodo="${k}">${l}</button>`).join('')}</div></div>
   ${V.modo!=='item'?renderEnvios(list):`<div class="card tbl"><table>
-    <thead><tr>${th('val','Validade')}${th('loja','Loja origem')}${th('prod','Produto')}${th('saldo','Saldo',1)}<th class="r">Giro 30d</th>${th('valor','Valor',1)}${th('st','Situação')}${th('dist','Destino sugerido')}</tr></thead>
-    <tbody>${list.map(o=>{ const op=V.open.has(o.i); const it=o.it; const t=o.top;
-      let h=`<tr class="row${op?' open':''}" data-vi="${o.i}"><td>${fmtD(it.val)}${o.vencida?' <span class="pill neg sm">vencido</span>':''}</td>
-        <td><span class="caret">${op?'▾':'▸'}</span><b>${esc(it.loja)}</b><span class="sub">${o.base?esc(endBase(o.base)):(o.cidade?esc(titulo(o.cidade))+'/'+it.uf:'cidade não identificada · '+it.uf)} · filial ${esc(it.fil)}${B.rows.length&&!o.base?' <span class="pill new sm" title="código da filial não encontrado na base de lojas; cidade estimada pelo nome">fora da base</span>':''}${o.ufAmb?' <span class="pill new sm" title="há cidade com esse nome em mais de um estado; UF definida pelas lojas e PVs da rede nessa cidade">UF a conferir</span>':''}${o.base&&!o.srcBI?' <span class="pill mut sm" title="a loja existe na base da rede mas não tem compras Supera no BI">sem compras no BI</span>':''}</span></td>
+    <thead><tr>${th('val','Validade')}${th('loja','Loja origem')}${th('prod','Produto')}${th('saldo','Saldo',1)}<th class="r" title="venda por mês da própria loja: giro da planilha ou, sem ele, sell-out IQVIA (média do TRI)">Giro origem</th>${th('valor','Valor',1)}${th('st','Situação')}${th('dist','Destino sugerido')}</tr></thead>
+    <tbody>${list.slice(0,V.lim).map(o=>{ const op=V.open.has(o.i); const it=o.it; const t=o.top;
+      let h=`<tr class="row${op?' open':''}" data-vi="${o.i}"><td>${o.tipo==='parado'?'<span class="pill new sm" title="sem venda nesta loja há 90 dias">sem giro</span>':fmtD(it.val)}${o.vencida?' <span class="pill neg sm">vencido</span>':''}${o.parado90?' <span class="pill neg sm" title="além de vencer, está sem venda nesta loja há 90 dias: prioridade">sem giro</span>':''}</td>
+        <td><span class="caret">${op?'▾':'▸'}</span><b>${esc(it.loja)}</b><span class="sub">${o.base?esc(endBase(o.base)):(o.cidade?esc(titulo(o.cidade))+'/'+it.uf:'cidade não identificada · '+it.uf)} · filial ${esc(it.fil)}</span><span class="sub">${respHtml(o.oResp,o.ln)}${B.rows.length&&!o.base?' <span class="pill new sm" title="código da filial não encontrado na base de lojas; cidade estimada pelo nome">fora da base</span>':''}${o.ufAmb?' <span class="pill new sm" title="há cidade com esse nome em mais de um estado; UF definida pelas lojas e PVs da rede nessa cidade">UF a conferir</span>':''}${o.base&&!o.srcBI?' <span class="pill mut sm" title="a loja existe na base da rede mas não tem venda Supera no BI">sem venda no BI</span>':''}</span></td>
         <td>${esc(it.prod)}<span class="sub">${o.pm?.apr?'BI: '+esc(o.pm.apr)+(o.pm.conf!=='alta'?' (conferir)':''):o.pm?.marca?'BI: marca '+esc(o.pm.marca)+' (apresentação não identificada)':'sem correspondência no BI'}</span></td>
-        <td class="r"><b>${it.saldo} un</b></td><td class="r">${it.g30} un</td><td class="r">${fmtR(o.valor,'PPP')}</td>
+        <td class="r"><b>${it.saldo} un</b></td><td class="r" title="${esc(o.giroF||'')}">${o.giroO?o.giroO.toLocaleString('pt-BR',{maximumFractionDigits:1})+' un/mês':'–'}</td><td class="r">${fmtR(o.valor,'PPP')}</td>
         <td><span class="st ${ST_CLS[o.status]}">${ST_LAB[o.status]}</span></td>
-        <td class="vsug">${t?`${lojaHtml(t.l)} <span class="mini">${t.l.uf}</span><span class="mini">${fmtKm(t.d)} · ${t.give} un · compra ~${t.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})} ${V.un?'un':'R$'}/mês${o.dest.length>1?` · +${o.dest.length-1} loja(s)`:''}${t.hub?' · <b>junta com outros itens</b>':''}</span>`:(o.status==='org'?`<b>Não transferir</b><span class="mini">giro da própria loja (${it.g30} un em 30 dias) cobre o saldo${o.alt?` · se não girar: ${esc(lojaLab(o.alt.l))}, ${fmtKm(o.alt.d)}`:''}</span>`
-          : o.status==='sem'?`<span class="mini">${o.lotado?'as lojas compradoras já recebem este produto de outras origens':'nenhuma loja compra em 2 dos 3 meses do último trimestre'}</span>`:'–')}</td></tr>`;
+        <td class="vsug">${t?`${lojaHtml(t.l)} <span class="mini">${t.l.uf}</span><span class="mini">${respHtml(t.l.resp[o.ln],o.ln,1)}</span><span class="mini">${fmtKm(t.d)} · ${t.give} un · vende ~${t.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})} ${V.un?'un':'R$'}/mês${o.dest.length>1?` · +${o.dest.length-1} loja(s)`:''}${t.hub?' · <b>junta com outros itens</b>':''}</span>`:(o.status==='org'?`<b>Não transferir</b><span class="mini">venda da própria loja (~${(o.giroO||0).toLocaleString('pt-BR',{maximumFractionDigits:1})} un/mês) cobre o saldo até a validade${o.alt?` · se não girar: ${esc(lojaLab(o.alt.l))}, ${fmtKm(o.alt.d)}`:''}</span>`
+          : o.status==='sem'?`<span class="mini">${o.lotado?'as lojas que vendem já recebem este produto de outras origens':(V.hf?`nenhuma loja vendeu em ${V.min6} dos últimos 6 meses (com venda no último trimestre)`:'nenhuma loja vende em 2 dos 3 meses do último trimestre')}</span>`:'–')}</td></tr>`;
       if(op){ const cs=o.cands.slice(0,8);
-        h+=`<tr class="cand-h"><td colspan="2">Lojas que compram este produto (${o.cands.length})</td><td>Frequência</td><td class="r">Recebe</td><td class="r">Distância</td><td colspan="2" class="r">Compras mês a mês (último trimestre)</td><td title="total do trimestre ÷ 3">Média/mês</td></tr>`;
+        h+=`<tr class="cand-h"><td colspan="2">Lojas que vendem este produto (${o.nCands??o.cands.length})</td><td>Frequência</td><td class="r">Recebe</td><td class="r">Distância</td><td colspan="2" class="r">Vendas mês a mês (${V.hf?'últimos 6 meses, un':'último trimestre'})</td><td title="total do trimestre ÷ 3">Média/mês</td></tr>`;
         h+= cs.length? cs.map(c=>{ const pv=Object.values(c.l.resp).map(r=>titulo(nome(r.pv))).join(' / ');
           return `<tr class="cand ${c.give?'give':''}"><td colspan="2">${dot(c.l.cnpj)}${lojaHtml(c.l)} <span class="mini">${c.l.uf} · ${cnpjFmt(c.l.cnpj)}</span>${c.talvez?' <span class="pill new sm">pode ser a própria loja</span>':''}${addr(c.l.cnpj)?`<span class="sub">${esc(addr(c.l.cnpj))}</span>`:''}</td>
-            <td><span class="fq ${c.f==='mensal'?'m':'r'}">${c.f}</span> <span class="mini">PV ${esc(pv)}</span></td>
-            <td class="r">${c.give?`<b>${c.give} un</b>`:'–'}</td><td class="r mini">${fmtKm(c.d)}</td>
+            <td><span class="fq ${c.f==='mensal'?'m':'r'}">${c.x.n6!=null?c.x.n6+' de 6 meses':c.f}</span> <span class="mini">PV ${esc(pv)}</span></td>
+            <td class="r">${c.give?`<b>${c.give} un</b>`:'–'}${c.estD?`<span class="sub" title="estoque do produto nesta loja${V.estq&&V.estq.length?' (estoque por loja)':' (planilhas de vencimentos/sem giro)'}: descontado do que ela absorve">já tem ${c.estD} un</span>`:''}</td><td class="r mini">${fmtKm(c.d)}</td>
             <td class="r" colspan="2">${triChips(c.x)}</td>
             <td class="mini" title="total do trimestre ÷ 3">~${c.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})} ${V.un?'un':'R$'}/mês</td></tr>`; }).join('')
-          : `<tr class="cand"><td colspan="8" class="mini">Nenhuma loja da rede comprou este produto em pelo menos 2 dos 3 meses do último trimestre.</td></tr>`;
-        if(o.cands.length>8) h+=`<tr class="cand"><td colspan="8" class="mini">+${o.cands.length-8} outras lojas compradoras, mais distantes</td></tr>`; }
+          : `<tr class="cand"><td colspan="8" class="mini">Nenhuma loja da rede vendeu este produto ${V.hf?`em pelo menos ${V.min6} dos últimos 6 meses, com venda no último trimestre`:'em pelo menos 2 dos 3 meses do último trimestre'}.</td></tr>`;
+        if((o.nCands??o.cands.length)>8) h+=`<tr class="cand"><td colspan="8" class="mini">+${(o.nCands??o.cands.length)-8} outras lojas que vendem, mais distantes</td></tr>`; }
       return h; }).join('')}</tbody>
-  </table><div class="foot">${list.length} itens · ${esc(V.fileName)} · carregado em ${esc(V.loadedAt)} · clique no item para ver todas as lojas compradoras · validade considerada a partir de hoje (${new Date().toLocaleDateString('pt-BR')})${V.rows.some(r=>r.val&&r.val.length===7)?' · vencimento informado só por mês: conta a partir do dia 1 do mês':''}</div></div>`}
-  <details class="regra"><summary>Como o agente escolhe o destino</summary><div>Destino sugerido = loja da rede que <b>comprou o mesmo produto/apresentação</b> com frequência no BI (${V.un?'unidades':'R$, carregue Unidades para médias em un'}): no <b>último trimestre</b> (${P.triR}): <b>mensal</b> = comprou nos 3 meses; <b>frequente</b> = comprou em 2 dos 3 meses. Quem comprou em só 1 mês fica fora. A média por mês é a compra do trimestre ÷ 3. Ordem: mesmo estado primeiro, depois a mais próxima (distância estimada entre cidades: linha reta × 1,3). O saldo é dividido entre as lojas mais próximas conforme o que cada uma absorve até a validade (média do TRI por mês × meses até vencer), somando tudo o que ela recebe de todas as origens. Entre destinos praticamente à mesma distância, o agente prefere a loja que já vai receber outro item da mesma origem, para juntar no mesmo envio. Lojas com CNPJ baixado ficam fora.${B.rows.length?` Loja de origem identificada pelo <b>código da filial na base da rede</b> (${V.res.filter(o=>o.base).length}/${V.res.length} itens casados${(()=>{ const nb=V.res.filter(o=>!o.base).length; return nb?`; ${nb} sem código na base, cidade estimada pelo nome`:''; })()}).`:' <b>Carregue a base de lojas da rede</b> para identificar a loja de origem pelo código da filial em vez de estimar pelo nome.'}${semCidade?` <b>${semCidade} itens</b> com cidade de origem não identificada aparecem sem distância.`:''}</div></details>`;
+  </table>${list.length>V.lim?`<div style="text-align:center;padding:10px"><button class="btn" id="vmais">Mostrar mais ${Math.min(300,list.length-V.lim)} de ${(list.length-V.lim).toLocaleString('pt-BR')} restantes</button></div>`:''}<div class="foot">${list.length} itens${list.length>V.lim?' (mostrando '+V.lim+')':''} · vencendo em até ${V.prazo} dias${V.inclVenc?' + já vencidos':''} · ${esc(V.fileName)} · carregado em ${esc(V.loadedAt)} · clique no item para ver todas as lojas que vendem · validade considerada a partir de hoje (${new Date().toLocaleDateString('pt-BR')})${V.rows.some(r=>r.val&&r.val.length===7)?' · vencimento informado só por mês: conta a partir do dia 1 do mês':''}</div></div>`}
+  <details class="regra"><summary>Como o agente escolhe o destino</summary><div>Destino sugerido = loja da rede que <b>vendeu o mesmo produto/apresentação</b> com frequência no BI (${V.un?'unidades':'R$, carregue Unidades para médias em un'}): no <b>último trimestre</b> (${PV_().triR}, ${fonteGiro()}): ${V.hf?`entra a loja que vendeu em pelo menos <b>${V.min6} dos últimos 6 meses</b> (ajustável no painel de simulação) e teve alguma venda no último trimestre; quem vendeu em 5 ou 6 dos 6 meses tem preferência entre lojas à mesma distância (histórico: ${V.hf.src}).`:'<b>mensal</b> = vendeu nos 3 meses; <b>frequente</b> = vendeu em 2 dos 3 meses. Quem vendeu em só 1 mês fica fora.'} A média por mês é a venda do trimestre ÷ 3. Ordem: mesmo estado primeiro, depois a mais próxima (distância estimada entre cidades: linha reta × 1,3). O saldo é dividido entre as lojas mais próximas conforme o que cada uma absorve até a validade (arredondado para baixo: loja que não vende nem 1 un até vencer não recebe) (média do TRI por mês × meses até vencer), somando tudo o que ela recebe de todas as origens. Entre destinos praticamente à mesma distância, o agente prefere a loja que já vai receber outro item da mesma origem, para juntar no mesmo envio. Lojas com CNPJ baixado ficam fora. Do que o destino absorve é descontado o <b>estoque que ele já tem do produto</b>, quando conhecido pelas planilhas de vencimentos (Estoque Lj e lotes) ou de sem giro; loja que já tem o suficiente não recebe. ${V.estq&&V.estq.length?'Com o <b>estoque por loja</b> carregado, o estoque de todas as lojas entra na conta.':'Lojas fora dessas planilhas têm estoque desconhecido e são tratadas como sem estoque; carregue o estoque por loja para valer para a rede toda.'} Estoque parado (sem venda há 90 dias na loja): o destino recebe até o que vende em ${V.horP} meses; itens que vencem e estão parados têm prioridade, depois os que só vencem, por último os só parados (estes do maior para o menor valor).${B.rows.length?` Loja de origem identificada pelo <b>código da filial na base da rede</b> (${V.res.filter(o=>o.base).length}/${V.res.length} itens casados${(()=>{ const nb=V.res.filter(o=>!o.base).length; return nb?`; ${nb} sem código na base, cidade estimada pelo nome`:''; })()}).`:' <b>Carregue a base de lojas da rede</b> para identificar a loja de origem pelo código da filial em vez de estimar pelo nome.'}${semCidade?` <b>${semCidade} itens</b> com cidade de origem não identificada aparecem sem distância.`:''}</div></details>`;
 }
-function bindVenc(){ const $=s=>document.querySelector(s); if(!V.res) return;
+function prazoCtl(ml){ const nVenc=V.rows.filter(it=>{ const d=diasV(it); return d!=null&&d<0; }).length;
+  return `<b style="font-size:13px;margin-left:${ml||0}">Prazo de vencimento</b><span class="mini">vence em até</span>
+    <div class="seg">${[30,60,90,100,180,365].map(k=>`<button class="${V.prazo===k?'on':''}" data-prazo="${k}">${k}</button>`).join('')}</div>
+    <input type="number" id="prazoN" min="1" max="1500" value="${V.prazo}" style="width:76px;border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:inherit;font-size:13px"><span class="mini">dias a partir de hoje</span>
+    ${nVenc?`<label class="mini" style="display:inline-flex;align-items:center;gap:5px;cursor:pointer"><input type="checkbox" id="inclVenc" ${V.inclVenc?'checked':''}>incluir já vencidos (${nVenc})</label>`:''}`; }
+function bindPrazo(){ const $=s=>document.querySelector(s);
+  const setPrazo=n=>{ n=Math.round(+n); if(!(n>0)) return; V.prazo=n; V.res=null; V.open=new Set(); V.eopen=new Set(); V.lim=300; L.venc.lim=300; salvaPrazo(); render(); };
+  document.querySelectorAll('[data-prazo]').forEach(b=>b.onclick=()=>setPrazo(b.dataset.prazo));
+  const pn=$('#prazoN'); if(pn){ pn.onchange=()=>setPrazo(pn.value); pn.onkeydown=e=>{ if(e.key==='Enter') setPrazo(pn.value); }; }
+  const iv=$('#inclVenc'); if(iv) iv.onchange=()=>{ V.inclVenc=iv.checked; V.res=null; salvaPrazo(); render(); }; }
+function bindVenc(){ const $=s=>document.querySelector(s); bindPrazo();
+  const vm=$('#vmais'); if(vm) vm.onclick=()=>{ V.lim+=300; render(); };
+  if(!V.res) return;
   bindMs();
   document.querySelectorAll('[data-vuf]').forEach(b=>b.onclick=()=>{ const u=b.dataset.vuf; if(!u) V.f.uf.clear(); else V.f.uf.has(u)?V.f.uf.delete(u):V.f.uf.add(u); render(); });
-  const q=$('#vq'); if(q) q.addEventListener('input',e=>{ V.q=e.target.value; refreshKeepFocus(); });
+  const q=$('#vq'); if(q) q.addEventListener('input',e=>{ V.q=e.target.value; V.lim=300; refreshKeepFocus(); });
+  document.querySelectorAll('[data-fonte]').forEach(b=>b.onclick=()=>{ V.fonte=b.dataset.fonte; V.res=null; V.open=new Set(); V.eopen=new Set(); V.lim=300; if(V.fonte!=='venc') toastP('Calculando o remanejamento…'); setTimeout(()=>{ render(); toast('Pronto'); },30); });
   document.querySelectorAll('th[data-vsort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.vsort; if(V.sort===k) V.dir*=-1; else { V.sort=k; V.dir=(k==='saldo'||k==='valor')?-1:1; } render(); });
   document.querySelectorAll('tr.row[data-vi]').forEach(r=>r.onclick=()=>{ const i=+r.dataset.vi; V.open.has(i)?V.open.delete(i):V.open.add(i); render(); });
-  const ex=$('#vexp'); if(ex) ex.onclick=()=>exportVenc('geral'); const eg=$('#vexpGd'); if(eg) eg.onclick=()=>exportVenc('gd');
+  const ex=$('#vexp'); if(ex) ex.onclick=()=>exportVenc('geral'); const eg=$('#vexpGd'); if(eg) eg.onclick=()=>exportVenc('gd'); const ep=$('#vexpPv'); if(ep) ep.onclick=()=>exportVenc('pv');
   document.querySelectorAll('[data-vmodo]').forEach(b=>b.onclick=()=>{ V.modo=b.dataset.vmodo; render(); });
   document.querySelectorAll('[data-sesc]').forEach(b=>b.onclick=()=>{ V.sim.escopo=b.dataset.sesc; allocate(V.res); render(); });
+  document.querySelectorAll('[data-smin]').forEach(b=>b.onclick=()=>{ V.min6=+b.dataset.smin; try{ localStorage.setItem('sj_min6',V.min6); }catch(e){} V.res=null; V.open=new Set(); V.eopen=new Set(); render(); });
   document.querySelectorAll('[data-skm]').forEach(b=>b.onclick=()=>{ V.sim.km=+b.dataset.skm; allocate(V.res); render(); });
   document.querySelectorAll('[data-scap]').forEach(b=>b.onclick=()=>{ V.sim.cap=+b.dataset.scap; allocate(V.res); render(); });
   document.querySelectorAll('th[data-esort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.esort; if(V.esort===k) V.edir*=-1; else { V.esort=k; V.edir=(k==='d'||k==='orig')?1:-1; } render(); });
@@ -960,7 +1222,7 @@ function bindVenc(){ const $=s=>document.querySelector(s); if(!V.res) return;
 function loadExcelJS(){ if(window.ExcelJS) return Promise.resolve(window.ExcelJS);
   return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js'; s.onload=()=>res(window.ExcelJS); s.onerror=()=>rej(new Error('ExcelJS indisponível')); document.head.appendChild(s); }); }
 const XC={ink:'FF16354D',mut:'FF647384',line:'FFD5DDE3',zeb:'FFF4F7F9',org:'FFF8E6E3',orgT:'FF8C2A20',dst:'FFE3F1E9',dstT:'FF145C38',prd:'FFE8EDF1',prdT:'FF16354D',qtd:'FFE2EEF4',qtdT:'FF1F4766',ctl:'FFF6ECD6',ctlT:'FF8A5A12',neg:'FFB8362A',pos:'FF1B7A4B'};
-const XF={pct:'0.0 %',un:'#,##0 "un"',rs:'"R$" #,##0.00',km:'#,##0 "km"',dias:'0 "dias"',txt:'@'};
+const XF={pct:'0.0 %',un:'#,##0 "un"',un1:'#,##0.0 "un"',rs:'"R$" #,##0.00',km:'#,##0 "km"',dias:'0 "dias"',txt:'@'};
 const diasAte = s => { const d=vDate(s); return d ? Math.round((d-new Date())/864e5) : null; };
 const pvsDe = l => l ? [...new Set(['INFINITY','PRIME'].filter(k=>l.resp[k]).map(k=>titulo(nome(l.resp[k].pv))))].join(' / ') : '';
 const endO = o => o.base?[titulo(o.base.end),titulo(o.base.bairro||'')].filter(Boolean).join(' · '):'';
@@ -970,51 +1232,59 @@ const cidUF = (cid,uf) => cid ? titulo(cid)+(uf?'/'+uf:'') : (uf||'');
 const xTxt=(v,fmt)=>{ if(v==null||v==='') return ''; if(typeof v!=='number') return String(v);
   if(fmt===XF.rs) return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
   if(fmt===XF.pct) return (v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+' %';
-  const n=Math.round(v).toLocaleString('pt-BR'); return fmt===XF.un?n+' un':fmt===XF.km?n+' km':fmt===XF.dias?n+' dias':String(v); };
+  const n=Math.round(v).toLocaleString('pt-BR'); if(fmt===XF.un1) return v.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' un'; return fmt===XF.un?n+' un':fmt===XF.km?n+' km':fmt===XF.dias?n+' dias':String(v); };
 const xFont=(o)=>Object.assign({name:'Calibri',size:10,color:{argb:XC.ink}},o||{});
 // monta uma tabela numa aba: linhas de título opcionais (opt.topo), faixa de grupos, cabeçalhos e dados.
 // "bloco" alterna o fundo a cada mudança de chave; "grupo" desenha uma linha mais escura ao mudar.
 // Larguras pelo conteúdo e pelo cabeçalho (com espaço para a seta do filtro); colunas longas quebram linha e a altura acompanha.
 const hAlx=()=>'center';
+// largura de cada caractere na Calibri, em fração do tamanho da fonte (métricas da fonte)
+const CW=(()=>{ const m={' ':.226,'.':.252,',':.25,':':.268,';':.268,'-':.306,'–':.498,'—':.905,'/':.386,'(':.303,')':.303,'%':.715,'$':.507,'#':.498,'&':.682,'+':.498,'"':.401,"'":.221,'·':.252,'→':.498,'▲':.6,'▼':.6,'_':.498,'!':.326,'?':.463,'*':.498,'º':.35,'ª':.35,
+  a:.479,b:.525,c:.423,d:.525,e:.498,f:.305,g:.471,h:.525,i:.229,j:.239,k:.455,l:.229,m:.799,n:.525,o:.527,p:.525,q:.525,r:.349,s:.391,t:.335,u:.525,v:.452,w:.715,x:.433,y:.453,z:.395,
+  A:.579,B:.544,C:.533,D:.615,E:.488,F:.459,G:.631,H:.623,I:.252,J:.319,K:.52,L:.42,M:.855,N:.646,O:.662,P:.517,Q:.673,R:.543,S:.459,T:.487,U:.642,V:.567,W:.89,X:.519,Y:.487,Z:.468};
+  for(let d=0;d<10;d++) m[d]=.507; return m; })();
+// px do texto numa fonte de "pt" pontos (96 dpi); negrito ~6 % mais largo
+function txtPx(s,pt,bold){ let em=0; for(const ch of String(s).normalize('NFD').replace(/[̀-ͯ]/g,'')) em+=CW[ch]??(/[A-Z]/.test(ch)?.6:.52); return em*pt*96/72*(bold?1.06:1); }
 function xSheet(wb, nomeAba, grupos, linhas, opt){ opt=opt||{};
   const cols=grupos.flatMap(g=>g.cols.map(c=>Object.assign({g},c)));
   const vals=linhas.map(ln=>cols.map(c=>{ const v=c.v(ln); return (v===''||v==null)?null:v; }));
-  const K=b=>b?1.1:1.0;
-  const W=cols.map((c,i)=>{ const head=c.h.length*1.1+5;
-    let lens=vals.map(r=>xTxt(r[i],c.fmt).length*K(c.b||c.cor)).filter(Boolean).sort((a,b)=>a-b);
-    const cont=lens.length?lens[lens.length-1]+3+(hAlx(c)==='right'?1.5:0):0;
-    return Math.max(head, Math.min(70, cont), c.min||7); });
+  // larguras medidas em pixels pela largura real das letras (Calibri), não pelo nº de caracteres
+  const tv=opt.total?cols.map((c,i)=>opt.total(c,i,vals)):null;
+  const ARROW=17, PAD=9;   // botão do filtro e folga da célula, em px
+  const px=cols.map((c,i)=>{
+    let cont=0; for(const r of vals){ const s=xTxt(r[i],c.fmt); if(s){ const w=txtPx(s,10,!!(c.b||c.cor)); if(w>cont) cont=w; } }
+    if(tv&&tv[i]!=null){ const w=txtPx(xTxt(tv[i],c.fmt),10,true); if(w>cont) cont=w; }
+    const palavra=Math.max(...c.h.split(/\s+/).map(p=>txtPx(p,10,true)));   // cabeçalho pode quebrar linha, mas não no meio da palavra
+    return Math.min(620, Math.max(cont+PAD, palavra+2*ARROW+4, (c.min||0)*7, 30)); });
+  // faixa de grupo (título mesclado): se o título não couber, alarga a última coluna do grupo
+  { let ci=0; for(const g of grupos){ const n=g.cols.length; const tot=px.slice(ci,ci+n).reduce((a,b)=>a+b,0); const need=txtPx(g.t,9,true)+12; if(need>tot) px[ci+n-1]+=need-tot; ci+=n; } }
+  // linhas do cabeçalho: o texto centralizado precisa deixar livre o botão do filtro dos dois lados
+  const hLin=cols.map((c,i)=>{ const av=px[i]-2*ARROW-4; let n=1, cur=0; for(const p of c.h.split(/\s+/)){ const w=txtPx(p,10,true), sp=txtPx(' ',10,true); if(cur&&cur+sp+w>av){ n++; cur=w; } else cur+=(cur?sp:0)+w; } return n; });
   const topo=opt.topo||[]; const R0=topo.length;   // linhas de título (sem linha em branco)
   const ws=wb.addWorksheet(nomeAba,{views:[{state:'frozen',xSplit:opt.fixas||0,ySplit:R0+2,showGridLines:false}],properties:{tabColor:opt.tab?{argb:opt.tab}:undefined}});
-  ws.columns=W.map(w=>({width:Math.round(w*10)/10}));
+  ws.columns=px.map(p=>({width:Math.ceil(p/7*1.03*4)/4}));   // largura do Excel ≈ px ÷ 7 (+3 % de segurança)
   topo.forEach((t,i)=>{ const c=ws.getCell(i+1,1); c.value=t.t; c.font=xFont(t.f||{}); c.alignment={vertical:'middle'}; ws.getRow(i+1).height=t.h||18; });
-  ws.getRow(R0+1).height=16; ws.getRow(R0+2).height=19;
+  ws.getRow(R0+1).height=16; ws.getRow(R0+2).height=Math.max(19, Math.max(...hLin)*13+6);
   let ci=1; for(const g of grupos){ const ini=ci, fim=ci+g.cols.length-1; if(fim>ini) ws.mergeCells(R0+1,ini,R0+1,fim);
     const c=ws.getCell(R0+1,ini); c.value=g.t; c.font=xFont({bold:true,size:9,color:{argb:g.tc}}); c.alignment={vertical:'middle',horizontal:'center'};
     for(let k=ini;k<=fim;k++){ ws.getCell(R0+1,k).fill={type:'pattern',pattern:'solid',fgColor:{argb:g.bg}}; ws.getCell(R0+2,k).border={bottom:{style:'medium',color:{argb:g.tc}}}; }
     ci=fim+1; }
   const hAl=()=>'center';
-  cols.forEach((c,i)=>{ const x=ws.getCell(R0+2,i+1); x.value=c.h; x.font=xFont({bold:true}); x.alignment={vertical:'middle',horizontal:hAl(c)==='right'?'left':hAl(c),indent:hAl(c)==='center'?0:1}; });
+  cols.forEach((c,i)=>{ const x=ws.getCell(R0+2,i+1); x.value=c.h; x.font=xFont({bold:true}); x.alignment={vertical:'middle',horizontal:'center',wrapText:true}; });
   let alt=false, prevB=null, prevG=null;
   linhas.forEach((ln,j)=>{ const row=ws.getRow(R0+3+j); const b=opt.bloco?opt.bloco(ln):null, gk=opt.grupo?opt.grupo(ln):null;
     if(j>0 && b!==prevB) alt=!alt; const novoG = j>0 && gk!==prevG; prevB=b; prevG=gk;
-    let nl=1;
+    let nl=1; const dz=!!(opt.destaque&&opt.destaque(ln));
     cols.forEach((c,i)=>{ const x=row.getCell(i+1); const v=vals[j][i]; x.value=v;
       x.font=xFont({bold:!!c.b}); if(c.fmt) x.numFmt=c.fmt;
       x.alignment={vertical:'middle',wrapText:false,horizontal:hAl(c),indent:hAl(c)==='center'?0:1};
-      if(alt) x.fill={type:'pattern',pattern:'solid',fgColor:{argb:XC.zeb}};
-      x.border={bottom:{style:'hair',color:{argb:XC.line}}, top: novoG?{style:'thin',color:{argb:'FF9FB1C0'}}:undefined};
+      if(dz) x.fill={type:'pattern',pattern:'solid',fgColor:{argb:alt?'FFFBEDC2':'FFFFF9E3'}}; else if(alt) x.fill={type:'pattern',pattern:'solid',fgColor:{argb:XC.zeb}};
+      x.border={bottom:{style:'hair',color:{argb:XC.line}}, top: novoG?{style:opt.grupoForte?'medium':'thin',color:{argb:opt.grupoForte?'FF7D92A6':'FF9FB1C0'}}:undefined};
       if(c.cor){ const k=c.cor(ln); if(k) x.font=xFont({bold:true,color:{argb:k}}); }
       });
     row.height=20; });
   if(opt.total){ const row=ws.getRow(R0+3+linhas.length); cols.forEach((c,i)=>{ const x=row.getCell(i+1); const v=opt.total(c,i,vals); if(v!=null) x.value=v; if(c.fmt) x.numFmt=c.fmt;
       x.font=xFont({bold:true}); x.alignment={vertical:'middle',horizontal:hAl(c),indent:hAl(c)==='center'?0:1}; x.border={top:{style:'medium',color:{argb:XC.ink}}}; }); row.height=22; }
-  if(opt.mesclar){ const mc=cols.map((c,i)=>opt.mesclar.grupos.includes(c.g.t)&&!c.solta?i+1:0).filter(Boolean);
-    let ini=0; for(let j=1;j<=linhas.length;j++){ if(j<linhas.length && opt.mesclar.chave(linhas[j])===opt.mesclar.chave(linhas[ini])) continue;
-      if(j-ini>1){ const r1=R0+3+ini, r2=R0+3+j-1;
-        if(opt.mesclar.destaque) for(let r=r1;r<=r2;r++) for(let ci=1;ci<=cols.length;ci++) ws.getCell(r,ci).fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFAE0'}};   // amarelo: mais de um produto no mesmo pacote
-        for(const ci of mc){ ws.mergeCells(r1,ci,r2,ci); const x=ws.getCell(r1,ci); x.alignment=Object.assign({},x.alignment,{vertical:'middle',horizontal:'center'}); } }
-      ini=j; } }
   ws.autoFilter={from:{row:R0+2,column:1},to:{row:R0+2,column:cols.length}};
   ws.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,margins:{left:0.3,right:0.3,top:0.4,bottom:0.4,header:0.2,footer:0.2}};
   ws.pageSetup.printTitlesRow=`${R0+1}:${R0+2}`;
@@ -1022,7 +1292,7 @@ function xSheet(wb, nomeAba, grupos, linhas, opt){ opt=opt||{};
 
 /* ---- dados da exportação: cada item ligado à linha do produto e ao PV/GD dessa linha em cada loja ---- */
 function exportData(semTipo){
-  const list=vFiltered(); const md=S.models.UN||S.models.PPP;
+  const list=vFiltered(); const md=mdV();
   const lnMarca=new Map(); if(md) for(const r of md.rows) if(!lnMarca.has(r.marca)) lnMarca.set(r.marca,md.linhaSet.get(r.set));
   const respLn=(l,ln)=>{ if(!l) return null; return (ln&&l.resp[ln]) || null; };
   const pvN=r=>r?titulo(nome(r.pv)):'', gdN=r=>r?titulo(nome(r.gd)):'', gdC=r=>r?r.gd.split(' ')[0]:'';
@@ -1046,20 +1316,25 @@ function exportData(semTipo){
   const nEnvio=x=>envNum.get(oKey(x.o)+'→'+x.c.l.cnpj);
   const semPreco=list.some(o=>o.it.saldo>0&&!o.it.pu);
   // texto dos filtros aplicados, para constar na planilha
-  const fl=[`escopo: ${ESC_LAB[escEf()]}${V.sim.km?' · até '+V.sim.km+' km':''}`,`cada loja recebe até ${String(V.sim.cap).replace('.',',')}× o que compra até a validade`];
+  const fl=[V.fonte==='parado'?'sem giro há 90 dias':`vencimento em até ${V.prazo} dias${V.inclVenc?' + já vencidos':''}${V.fonte==='ambos'?' + sem giro há 90 dias':''}`,`escopo: ${ESC_LAB[escEf()]}${V.sim.km?' · até '+V.sim.km+' km':''}`,`cada loja recebe até ${String(V.sim.cap).replace('.',',')}× o que vende até a validade`];
   if(V.f.status.size) fl.push('situação: '+[...V.f.status].map(k=>ST_LAB[k]).join(', '));
   if(V.f.uf.size) fl.push('UF: '+[...V.f.uf].join(', ')); if(V.f.marca.size) fl.push('produtos: '+[...V.f.marca].join(', '));
   if(V.f.orig.size) fl.push('lojas de origem: '+[...V.f.orig].join(', ')); if(V.q) fl.push('busca: "'+V.q+'"');
   const filtros=fl.join(' · ');
   return {list,L,envNum,nEnvio,oNome,oKey,val,pvN,gdN,gdC,semPreco,filtros,tipoDest};
 }
+// validade do item: a da planilha de vencimentos; para estoque parado, a validade mais próxima do mesmo produto na mesma loja (mesmo fora do prazo)
+let _vMin=null,_vMinK=null;
+function valX(o){ if(o.it.val) return o.it.val; if(_vMinK!==V.rows){ _vMin=new Map(); for(const it of V.rows){ if(!it.val) continue; const k=pkey(it), c=_vMin.get(k); if(!c||it.val<c) _vMin.set(k,it.val); } _vMinK=V.rows; } return _vMin.get(pkey(o.it))||''; }
+const valTxt=o=>{ const v=valX(o); return v?fmtD(v):'-'; };
+const riscoX=o=>o.tipo==='parado'?'Sem giro':o.parado90?'A vencer e sem giro':'A vencer';
 const fica=o=>o.status==='org'?o.it.saldo:Math.max(0,o.it.saldo-(o._enviado||0));
-const motivoX=o=>o.status==='org'?'Vende na própria loja (giro cobre o saldo)':o._enviado?'Sobra após as transferências':o.dest&&o.dest.length?'Destinos fora do filtro aplicado':o.status==='nd'?'Produto fora do BI':o.status==='esc'?'Sem loja compradora: '+ESC_LAB[escEf()]+(V.sim.km?', até '+V.sim.km+' km':''):o.lotado?'Compradoras já abastecidas por outras origens':'Nenhuma loja compra com frequência';
+const motivoX=o=>o.status==='org'?'Vende na própria loja (giro cobre o saldo)':o._enviado?'Sobra após as transferências':o.dest&&o.dest.length?'Destinos fora do filtro aplicado':o.status==='nd'?'Produto fora do BI':o.status==='esc'?'Sem loja que venda: '+ESC_LAB[escEf()]+(V.sim.km?', até '+V.sim.km+' km':''):o.lotado?'Lojas que vendem já abastecidas por outras origens':'Nenhuma loja vende com frequência';
 
 /* colunas da tabela de remanejamento (geral e por GD) */
 /* colunas da tabela de remanejamento: só o essencial; o que se repete em todas as linhas não vira coluna.
    rows = linhas da aba; gdAba = GD da aba (modo por GD) */
-function colsRemanej(D, rows, gdAba, papel){
+function colsRemanej(D, rows, gdAba, papel, pTit, setor){
   const {nEnvio,oNome,val,pvN,gdN}=D; const unM=V.un?'un':'R$';
   const venceCor=s=>{ const d=diasAte(s); return d!=null&&d<=45?XC.neg:null; };
   const todas=f=>rows.every(f);
@@ -1067,34 +1342,44 @@ function colsRemanej(D, rows, gdAba, papel){
   const pvIgual=todas(x=>pvN(x.o._ro)===pvN(x.rd));
   const gdLado=r=>r?r.gd:''; const gdIgual=todas(x=>gdLado(x.o._ro)===gdLado(x.rd));
   const soDaAba=gdAba!=null && todas(x=>gdLado(x.o._ro)===gdAba && gdLado(x.rd)===gdAba);
-  const mostraPapel=papel && rows.some(x=>papel(x)!=='Origem e destino');
+  const mostraPapel=!setor && papel && rows.some(x=>papel(x)!=='Origem e destino');
   const g=[];
-  if(mostraPapel) g.push({t:'NA SUA DISTRITAL',bg:XC.ctl,tc:XC.ctlT,cols:[{h:'Sua loja é',w:24,wrap:1,b:1,v:x=>papel(x),cor:x=>/origem/i.test(papel(x))?XC.orgT:XC.dstT}]});
-  g.push({t:'ORIGEM · tem o produto a vencer',bg:XC.org,tc:XC.orgT,cols:[
+  if(mostraPapel) g.push({t:pTit||'NA SUA DISTRITAL',bg:XC.ctl,tc:XC.ctlT,cols:[{h:'Sua loja é',w:24,wrap:1,b:1,v:x=>papel(x),cor:x=>/origem/i.test(papel(x))?XC.orgT:XC.dstT}]});
+  // leitura em sequência: de onde → para onde → o quê → quanto; os detalhes vêm depois
+  g.push({t:'ORIGEM',bg:XC.org,tc:XC.orgT,cols:[
+    ...(setor?[]:[{h:'Envio nº',fmt:'0',b:1,v:x=>nEnvio(x)}]),
     {h:'Cód.',al:'center',v:x=>x.o.base&&x.o.base.cod?(+x.o.base.cod||x.o.base.cod):x.o.it.fil},
-    {h:'Loja origem',w:28,wrap:1,b:1,v:x=>oNome(x.o)},
-    {h:'Cidade/UF',w:24,wrap:1,v:x=>x.o.base?cidUF(x.o.base.cidade,x.o.base.uf||x.o.it.uf):cidUF(x.o.cidade,x.o.it.uf)}]});
-  g.push({t:'DESTINO · vende o produto',bg:XC.dst,tc:XC.dstT,cols:[
-    {h:'Cód.',al:'center',v:x=>{ const c=blCod(x.c.l.cnpj); return c?(+c||c):''; }},
-    {h:'Loja destino',w:28,wrap:1,b:1,v:x=>blNome(x.c.l.cnpj)||lojaNome(x.c.l)}]
-    .concat(mesmaCidade?[]:[{h:'Cidade/UF',w:24,wrap:1,v:x=>cidUF(x.c.l.cidade,x.c.l.uf)},{h:'Distância',fmt:XF.km,v:x=>x.c.d==null?null:Math.round(x.c.d)}])
-    .concat([{h:'Venda/mês',solta:1,fmt:V.un?XF.un:XF.rs,v:x=>Math.round(x.c.avg*10)/10}])});
-  g.push({t:'PRODUTO',bg:XC.prd,tc:XC.prdT,cols:[
-    {h:'Produto',w:56,wrap:1,b:1,v:x=>x.o.it.prod},
-    {h:'Validade',v:x=>fmtD(x.o.it.val),cor:x=>venceCor(x.o.it.val)},
-    {h:'Vence em',fmt:XF.dias,v:x=>diasAte(x.o.it.val),cor:x=>venceCor(x.o.it.val)}]});
-  g.push({t:'QUANTIDADE',bg:XC.qtd,tc:XC.qtdT,cols:[
-    {h:'Saldo origem',fmt:XF.un,v:x=>x.o.it.saldo},
-    {h:'Restante do saldo',v:x=>[x.rest.outras?x.rest.outras+' un p/ outras lojas':'', x.rest.fica?x.rest.fica+' un fica na loja':''].filter(Boolean).join(' · ')||'—',cor:x=>x.rest.fica>0?XC.neg:null},
+    {h:'Loja origem',b:1,v:x=>oNome(x.o)}]});
+  g.push({t:'→ DESTINO',bg:XC.dst,tc:XC.dstT,cols:[
+    {h:'Cód. ',al:'center',v:x=>{ const c=blCod(x.c.l.cnpj); return c?(+c||c):''; }},
+    {h:'Loja destino',b:1,v:x=>blNome(x.c.l.cnpj)||lojaNome(x.c.l)}]});
+  g.push({t:'O QUE E QUANTO',bg:XC.qtd,tc:XC.qtdT,cols:[
+    {h:'Produto',b:1,v:x=>x.o.it.prod},
     {h:'Transferir',fmt:XF.un,b:1,v:x=>x.c.give},
+    {h:'Validade',v:x=>valTxt(x.o),cor:x=>venceCor(valX(x.o))}]});
+  g.push({t:'DETALHES DO ITEM',bg:XC.prd,tc:XC.prdT,cols:[
+    {h:'Risco',v:x=>riscoX(x.o),cor:x=>x.o.parado90?XC.neg:null},
+    {h:'Vence em',fmt:XF.dias,v:x=>diasAte(valX(x.o)),cor:x=>venceCor(valX(x.o))},
+    ...(rows.some(x=>x.o.it.est>0&&x.o.it.est!==x.o.it.saldo)?[{h:'Estoque na loja',fmt:XF.un,v:x=>x.o.it.est||null}]:[]),
+    {h:'Saldo em risco',fmt:XF.un,v:x=>x.o.it.saldo},
+    {h:'Restante do saldo',v:x=>[x.rest.outras?x.rest.outras+' un p/ outras lojas':'', x.rest.fica?x.rest.fica+' un fica na loja':''].filter(Boolean).join(' · ')||'—',cor:x=>x.rest.fica>0?XC.neg:null},
     {h:D.semPreco?'Valor a custo':'Valor',fmt:XF.rs,b:1,v:x=>Math.round(x.c.give*val(x.o)*100)/100}]});
+  g.push({t:'LOCALIZAÇÃO E GIRO DO DESTINO',bg:XC.dst,tc:XC.dstT,cols:[
+    {h:'Cidade origem',v:x=>x.o.base?cidUF(x.o.base.cidade,x.o.base.uf||x.o.it.uf):cidUF(x.o.cidade,x.o.it.uf)}]
+    .concat(mesmaCidade?[]:[{h:'Cidade destino',v:x=>cidUF(x.c.l.cidade,x.c.l.uf)}].concat(setor?[]:[{h:'Distância',fmt:XF.km,v:x=>x.c.d==null?null:Math.round(x.c.d)}]))
+    .concat([{h:'Venda/mês destino',fmt:V.un?XF.un1:XF.rs,v:x=>Math.round(x.c.avg*10)/10}])
+    .concat(rows.some(x=>x.c.estD>0)?[{h:V.estq&&V.estq.length?'Estoque no destino':'Estoque conhecido no destino',fmt:XF.un,v:x=>x.c.estD||null}]:[])});
   // responsáveis no fim: um campo só quando origem e destino são da mesma pessoa/distrital
   const resp=[];
-  if(pvIgual) resp.push({h:'PV',w:30,wrap:1,v:x=>pvN(x.o._ro)});
+  if(setor) resp.push({h:'PV destino',w:30,wrap:1,v:x=>pvN(x.rd)});   // exportação por setor: só o PV do destino, sem GD
+  else if(pvIgual) resp.push({h:'PV',w:30,wrap:1,v:x=>pvN(x.o._ro)});
   else resp.push({h:'PV origem',w:30,wrap:1,v:x=>pvN(x.o._ro)},{h:'PV destino',w:30,wrap:1,v:x=>pvN(x.rd)});
-  if(!soDaAba){ if(gdIgual) resp.push({h:'GD',w:26,wrap:1,v:x=>gdN(x.o._ro)}); else resp.push({h:'GD origem',w:26,wrap:1,v:x=>gdN(x.o._ro)},{h:'GD destino',w:26,wrap:1,v:x=>gdN(x.rd)}); }
+  if(!setor && !soDaAba){ if(gdIgual) resp.push({h:'GD',w:26,wrap:1,v:x=>gdN(x.o._ro)}); else resp.push({h:'GD origem',w:26,wrap:1,v:x=>gdN(x.o._ro)},{h:'GD destino',w:26,wrap:1,v:x=>gdN(x.rd)}); }
   g.push({t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:resp});
   g.push({t:'ENDEREÇOS',bg:XC.prd,tc:XC.mut,cols:[{h:'Endereço origem',v:x=>endO(x.o)},{h:'Endereço destino',v:x=>endD(x.c.l)}]});
+  // ordem de leitura: loja de origem → produto → quanto tem e quanto sai → para qual loja
+  const ORD=['NA SUA DISTRITAL','NO SEU SETOR','ORIGEM','→ DESTINO','O QUE E QUANTO','DETALHES DO ITEM','LOCALIZAÇÃO E GIRO DO DESTINO','RESPONSÁVEIS','ENDEREÇOS'];
+  g.sort((a,b)=>ORD.indexOf(a.t)-ORD.indexOf(b.t));
   return g;
 }
 const somaCols=(names)=>(c,i,vals)=> i===0?'Total' : names.includes(c.h)||/^Valor/.test(c.h) ? vals.reduce((s,r)=>s+(typeof r[i]==='number'?r[i]:0),0) : null;
@@ -1108,11 +1393,12 @@ function colsSem(D, comGD){
       {h:'Cidade/UF',w:24,wrap:1,v:o=>o.base?cidUF(o.base.cidade,o.base.uf||o.it.uf):cidUF(o.cidade,o.it.uf)}]},
     {t:'PRODUTO',bg:XC.prd,tc:XC.prdT,cols:[
       {h:'Produto',w:56,wrap:1,b:1,v:o=>o.it.prod},
-      {h:'Validade',v:o=>fmtD(o.it.val),cor:o=>venceCor(o.it.val)},
-      {h:'Vence em',fmt:XF.dias,v:o=>diasAte(o.it.val),cor:o=>venceCor(o.it.val)}]},
+      {h:'Risco',v:o=>riscoX(o),cor:o=>o.parado90?XC.neg:null},
+      {h:'Validade',v:o=>valTxt(o),cor:o=>venceCor(valX(o))},
+      {h:'Vence em',fmt:XF.dias,v:o=>diasAte(valX(o)),cor:o=>venceCor(valX(o))}]},
     {t:'O QUE FICA NA LOJA',bg:XC.qtd,tc:XC.qtdT,cols:[
       {h:'Fica na loja',fmt:XF.un,b:1,v:o=>fica(o)},
-      {h:'Giro 30d',fmt:XF.un,v:o=>o.it.g30},
+      {h:'Venda/mês na loja',fmt:XF.un,v:o=>o.giroO||null},
       {h:D.semPreco?'Valor a custo':'Valor',fmt:XF.rs,b:1,v:o=>Math.round(fica(o)*val(o)*100)/100},
       {h:'Por que não sai',w:48,wrap:1,v:o=>motivoX(o)}]},
     {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'PV',w:30,wrap:1,v:o=>pvN(o._ro)}].concat(comGD?[{h:'GD',w:26,wrap:1,v:o=>gdN(o._ro)}]:[])},
@@ -1120,15 +1406,15 @@ function colsSem(D, comGD){
 }
 
 /* números por GD (lado da origem: risco nas lojas da distrital; lado do destino: o que as lojas da distrital recebem) */
-function porGD(D){
-  const {list,L,val,gdC,gdN}=D; const G=new Map();
-  const get=r=>{ const k=r?r.gd:'(sem GD)'; if(!G.has(k)) G.set(k,{k,cod:r?gdC(r):'',nome:r?gdN(r):'GD não identificado',risco:0,un:0,itens:0,lojas:new Set(),trans:0,org:0,recebe:0,unRec:0,pvs:new Set(),rows:[],sem:[]}); return G.get(k); };
+function porGD(D,campo){ campo=campo||'gd'; const sem=campo==='pv'?'(sem setor)':'(sem GD)';
+  const {list,L,val,gdC,gdN,pvN}=D; const G=new Map();
+  const get=r=>{ const k=r?r[campo]:sem; if(!G.has(k)) G.set(k,{k,gd:r?r.gd:'',cod:r?(campo==='pv'?r.pv.split(' ')[0]:gdC(r)):'',nome:r?(campo==='pv'?pvN(r):gdN(r)):(campo==='pv'?'Setor não identificado':'GD não identificado'),risco:0,un:0,itens:0,lojas:new Set(),trans:0,org:0,recebe:0,unRec:0,pvs:new Set(),rows:[],sem:[]}); return G.get(k); };
   for(const o of list){ if(!(o.it.saldo>0)) continue; const g=get(o._ro); (g.all=g.all||[]).push(o); g.risco+=o.it.saldo*val(o); g.un+=o.it.saldo; g.itens++; g.lojas.add(o.it.loja); if(o._ro) g.pvs.add(o._ro.pv);
     if(o.status==='org') g.org+=o.it.saldo*val(o); if(fica(o)>0) g.sem.push(o); }
   for(const x of L){ const go=get(x.o._ro); go.trans+=x.c.give*val(x.o); go.rows.push(x);
     const gd=get(x.rd); gd.recebe+=x.c.give*val(x.o); gd.unRec+=x.c.give; if(gd!==go) gd.rows.push(x); }
   for(const g of G.values()){ g.resta=Math.max(0,g.risco-g.trans-g.org); g.red=g.risco?(g.trans+g.org)/g.risco:null; }
-  return [...G.values()].sort((a,b)=>(a.k==='(sem GD)')-(b.k==='(sem GD)') || a.cod.localeCompare(b.cod));
+  return [...G.values()].sort((a,b)=>(a.k===sem)-(b.k===sem) || a.cod.localeCompare(b.cod));
 }
 
 function abaResumo(wb, D, G, porGd){
@@ -1141,10 +1427,10 @@ function abaResumo(wb, D, G, porGd){
   rs.columns=[{width:30},{width:18},{width:12},{width:18},{width:18},{width:18},{width:18},{width:12},{width:18}];
   rs.pageSetup={paperSize:9,orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0};
   const put=(r,c,v,f,fmt,al)=>{ const x=rs.getCell(r,c); x.value=v; x.font=xFont(f); if(fmt) x.numFmt=fmt; if(al) x.alignment={horizontal:al,vertical:'middle'}; return x; };
-  put(1,1,'Produtos a vencer · oportunidades de remanejamento entre lojas',{bold:true,size:15}); rs.getRow(1).height=24;
+  put(1,1,(V.fonte==='parado'?'Estoque parado':V.fonte==='ambos'?'Produtos a vencer e estoque parado':'Produtos a vencer')+' · oportunidades de remanejamento entre lojas',{bold:true,size:15}); rs.getRow(1).height=24;
   put(2,1,'Rede São João · Supera',{size:11,color:{argb:XC.mut}});
   const fx=list.length?[...new Set(list.map(o=>o.it.val))].sort():[]; const per=fx.length?`${fmtD(fx[0])} a ${fmtD(fx[fx.length-1])}`:'';
-  put(3,1,`Validades de ${per} · compras das lojas no BI: ${P.triR} · gerado em ${new Date().toLocaleDateString('pt-BR')}`,{size:10,color:{argb:XC.mut}});
+  put(3,1,`Validades de ${per} · ${fonteGiro()} das lojas: ${PV_().triR} · gerado em ${new Date().toLocaleDateString('pt-BR')}`,{size:10,color:{argb:XC.mut}});
   put(4,1,'Filtros: '+D.filtros,{size:10,bold:true,color:{argb:XC.ctlT}});
   // quadro geral
   const hd=(r,labels)=>labels.forEach((h,i)=>{ const x=put(r,i+1,h,{bold:true},null,i?'right':'left'); x.border={bottom:{style:'medium',color:{argb:XC.ink}}}; });
@@ -1167,8 +1453,9 @@ function abaResumo(wb, D, G, porGd){
   if(porGd) put(r0+G.length+1,1,'Clique no nome do GD para abrir a aba da distrital.',{size:9.5,italic:true,color:{argb:XC.mut}});
   const y2=r0+G.length+(porGd?3:2);
   put(y2,1,'Como ler',{bold:true,size:11});
-  ['Origem = loja com o produto a vencer. Destino = loja da rede que compra o mesmo produto com frequência (2 ou 3 meses do último trimestre).',
-   `Compra/mês = compra do destino no trimestre ${P.triR} ÷ 3. A quantidade sugerida não passa do que o destino compra até a validade.`,
+  ['Origem = loja com o produto a vencer. Destino = loja da rede que vende o mesmo produto com frequência (2 ou 3 meses do último trimestre).',
+   `Venda/mês = venda do destino no trimestre ${PV_().triR} ÷ 3. A quantidade sugerida não passa do que o destino vende até a validade.`,
+   'Parado 90 dias = loja com o produto sem venda há 90 dias (vira o vencido de amanhã); a quantidade sugerida é o que o destino vende em 3 meses. "Vencendo e parado" é prioridade.',
    'Validade em vermelho: vence em até 45 dias. Distância estimada entre cidades (linha reta × 1,3).'].forEach((t,i)=>{ const y=y2+1+i; rs.mergeCells(y,1,y,9); put(y,1,'•  '+t,{size:10,color:{argb:'FF3E4C5A'}}); rs.getRow(y).height=18; });
 }
 
@@ -1176,22 +1463,23 @@ const nomeAba=(s,usadas)=>{ let b=String(s).replace(/[\[\]:*?\/\\]/g,' ').replac
 
 function loadJSZip(){ if(window.JSZip) return Promise.resolve(window.JSZip);
   return new Promise((res,rej)=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; s.onload=()=>res(window.JSZip); s.onerror=()=>rej(new Error('JSZip indisponível')); document.head.appendChild(s); }); }
-const MESC_R={grupos:['NA SUA DISTRITAL','ORIGEM · tem o produto a vencer','DESTINO · vende o produto','RESPONSÁVEIS','ENDEREÇOS']};
+const MESC_R={grupos:['NA SUA DISTRITAL','NO SEU SETOR','ORIGEM · tem o produto a vencer','DESTINO · vende o produto','RESPONSÁVEIS','ENDEREÇOS']};
 const MESC_F={grupos:['LOJA COM O PRODUTO A VENCER','RESPONSÁVEIS','ENDEREÇO']};
 const ORD_ST=['cid','distr','uf','ouf','org','sem','esc','zero','nd'];
-const ABA_ST={setor:'Mesmo setor (PV)',distr:'Mesma distrital (GD)',cid:'Mesma cidade',uf:'No estado',ouf:'Outro estado',org:'Vende na própria loja',sem:'Sem loja compradora',esc:'Fora do escopo',zero:'Sem saldo',nd:'Produto fora do BI'};
+const ABA_ST={setor:'Mesmo setor (PV)',distr:'Mesma distrital (GD)',cid:'Mesma cidade',uf:'No estado',ouf:'Outro estado',org:'Vende na própria loja',sem:'Sem loja que venda',esc:'Fora do escopo',zero:'Sem saldo',nd:'Produto fora do BI'};
 // monta as abas de um arquivo. rows = remanejamentos; itens = itens com saldo (para as abas sem transferência)
 function abasArquivo(wb, SC, gk, ctx){
-  const D=SC.base.D; const gOf=sc=>(sc.G.find(g=>g.k===gk)||{rows:[],all:[]});
+  const D=SC.base.D; const gOf=sc=>((ctx.nivel==='pv'?sc.S:sc.G).find(g=>g.k===gk)||{rows:[],all:[]});
   const rows=gk==null?D.L:gOf(SC.base).rows, itens=gk==null?D.list.filter(o=>o.it.saldo>0):(gOf(SC.base).all||[]);
   const titulo_=ctx.titulo; const sel=ORD_ST.filter(k=>V.f.status.has(k));
   const papel=ctx.papel||null;
   const ordR=(r,Dx)=>[...r].sort((a,b)=>(papel?(papel(a)>papel(b)?-1:papel(a)<papel(b)?1:0):0) || Dx.oNome(a.o).localeCompare(Dx.oNome(b.o),'pt-BR') || ((a.c.d??9e9)-(b.c.d??9e9)) || Dx.nEnvio(a)-Dx.nEnvio(b));
-  const abaR=(nome_,r,sub,Dx)=>{ Dx=Dx||D; if(!r.length) return 0; r=ordR(r,Dx); const cg=colsRemanej(Dx,r,ctx.gdK??null,papel);
-    xSheet(wb,nome_,cg,r,{fixas:cg[0].t==='NA SUA DISTRITAL'?3:2,mesclar:Object.assign({chave:x=>Dx.nEnvio(x),destaque:1},MESC_R),bloco:x=>Dx.nEnvio(x),grupo:x=>(papel?papel(x):'')+Dx.oKey(x.o),total:somaCols(['Transferir']),
+  const abaR=(nome_,r,sub,Dx)=>{ Dx=Dx||D; if(!r.length) return 0; r=ordR(r,Dx); const cg=colsRemanej(Dx,r,ctx.gdK??null,papel,ctx.pTit,ctx.nivel==='pv');
+    let fx=0; for(const g_ of cg){ fx+=g_.cols.length; if(g_.t==='→ DESTINO') break; }
+    xSheet(wb,nome_,cg,r,{fixas:fx,bloco:x=>Dx.nEnvio(x),grupo:x=>Dx.nEnvio(x),grupoForte:1,destaque:(()=>{ const n=new Map(); for(const x of r) n.set(Dx.nEnvio(x),(n.get(Dx.nEnvio(x))||0)+1); return x=>n.get(Dx.nEnvio(x))>1; })(),total:somaCols(['Transferir']),
       topo:[{t:titulo_+' · '+sub,f:{bold:true,size:12},h:20}]}); return 1; };
   const abaF=(nome_,it,sub)=>{ if(!it.length) return 0;
-    xSheet(wb,nome_,colsSem(D,!ctx.gdK),ordFica(D,it),{fixas:2,mesclar:Object.assign({chave:o=>D.oKey(o)},MESC_F),bloco:o=>D.oKey(o),grupo:o=>D.oKey(o),total:somaCols(['Fica na loja']),
+    xSheet(wb,nome_,colsSem(D,!ctx.gdK&&ctx.nivel!=='pv'),ordFica(D,it),{fixas:2,mesclar:Object.assign({chave:o=>D.oKey(o)},MESC_F),bloco:o=>D.oKey(o),grupo:o=>D.oKey(o),total:somaCols(['Fica na loja']),
       topo:[{t:titulo_+' · '+sub,f:{bold:true,size:12},h:20}]}); return 1; };
   let n=0;
   if(sel.length>=2){
@@ -1204,50 +1492,264 @@ function abasArquivo(wb, SC, gk, ctx){
       else n+=abaF(ABA_ST[k],itens.filter(o=>o.status===k),ABA_ST[k].toLowerCase()); }
   } else {
     n+=abaR('Remanejamento',rows,'remanejamento sugerido');
-    n+=abaF('Fica na loja',itens.filter(o=>fica(o)>0),'itens que ficam na loja'); }
+    // o que fica na loja, separado pelo que o PV precisa fazer
+    const fic=itens.filter(o=>fica(o)>0);
+    const abast=o=>o.status!=='org'&&(o.lotado||(o._enviado>0));
+    n+=abaF('Criar giro na loja',fic.filter(o=>o.status!=='org'&&!abast(o)),'nenhuma loja da rede vende com frequência: criar giro na própria loja');
+    n+=abaF('Destino já abastecido',fic.filter(abast),'há lojas que vendem, mas já recebem este produto de outras origens');
+    n+=abaF('Vende na própria loja',fic.filter(o=>o.status==='org'),'a venda da loja cobre o saldo até a validade: acompanhar'); }
   return n; }
 const ordFica=(D,arr)=>[...arr].sort((a,b)=>D.oNome(a).localeCompare(D.oNome(b),'pt-BR')||String(a.it.val).localeCompare(String(b.it.val)));
+// janela para escolher as distritais na exportação por setor. opts: [[gd, rótulo, nº de setores]]. Devolve Set ou null (cancelado)
+function pickGD(opts){ return new Promise(res=>{ const d=document.getElementById('dlgGd'); let sel;
+  try{ sel=new Set(JSON.parse(localStorage.getItem('sj_gdsel')||'[]')); }catch(e){ sel=new Set(); }
+  sel=new Set([...sel].filter(k=>opts.some(o=>o[0]===k))); if(!sel.size) opts.forEach(o=>sel.add(o[0]));
+  const q=x=>d.querySelector(x); let done=false; const fim=v=>{ if(done) return; done=true; if(d.open) d.close(); res(v); };
+  const cnt=()=>{ const n=opts.filter(o=>sel.has(o[0])).reduce((a,o)=>a+o[2],0); q('#gdOk').textContent=n?`Exportar ${n} ${n===1?'setor':'setores'}`:'Exportar'; q('#gdOk').disabled=!n; };
+  const draw=()=>{ q('#gdList').innerHTML=opts.map(([k,n,c])=>`<label class="ms-opt"><input type="checkbox" data-gd="${esc(k)}" ${sel.has(k)?'checked':''}><span>${esc(n)}</span><em>${c} ${c===1?'setor':'setores'}</em></label>`).join('');
+    d.querySelectorAll('[data-gd]').forEach(c=>c.onchange=()=>{ c.checked?sel.add(c.dataset.gd):sel.delete(c.dataset.gd); cnt(); }); cnt(); };
+  q('#gdAll').onclick=()=>{ opts.forEach(o=>sel.add(o[0])); draw(); }; q('#gdNone').onclick=()=>{ sel.clear(); draw(); };
+  q('#gdCancel').onclick=()=>fim(null); d.oncancel=()=>fim(null);
+  q('#gdOk').onclick=()=>{ try{ localStorage.setItem('sj_gdsel',JSON.stringify([...sel])); }catch(e){} fim(new Set(sel)); };
+  draw(); d.showModal(); }); }
+const gdOpts=pares=>{ const m=new Map(); for(const [pv,gd] of pares){ if(!m.has(gd)) m.set(gd,new Set()); m.get(gd).add(pv); }
+  return [...m].map(([gd,ps])=>[gd, gd?titulo(nome(gd))+' · '+gd.split(' ')[0]:'GD não identificado', ps.size]).sort((a,b)=>(!a[0])-(!b[0])||a[0].localeCompare(b[0])); };
 function baixar(blob,nome){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=nome; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); }
 const nomeArq=s=>String(s).normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\w\s.-]/g,'').replace(/\s+/g,'_').slice(0,80);
 
 async function exportVenc(modo){
   modo=modo||'geral';
-  const btn=document.getElementById(modo==='gd'?'vexpGd':'vexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
+  const btn=document.getElementById(modo==='gd'?'vexpGd':modo==='pv'?'vexpPv':'vexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
   try{
     const ExcelJS=await loadExcelJS();
     // cenários: com 2+ situações marcadas, "mesmo setor" e "mesma distrital" são simulados à parte, cada um do zero
     const SC={}; const selR=[...V.f.status];
     if(selR.length>=2 && selR.includes('distr')){
-      const cas=selR.includes('cid'); V.sim._force=cas?'cascata':'distrital'; allocate(V.res); const Dk=exportData(true); SC.distr={D:Dk,G:porGD(Dk),cascata:cas}; }
+      const cas=selR.includes('cid'); V.sim._force=cas?'cascata':'distrital'; allocate(V.res); const Dk=exportData(true); SC.distr={D:Dk,G:porGD(Dk),S:porGD(Dk,'pv'),cascata:cas}; }
     V.sim._force=null; allocate(V.res);
-    const D=exportData(); const G=porGD(D); SC.base={D,G}; const hoje=new Date().toISOString().slice(0,10);
+    const D=exportData(); const G=porGD(D); SC.base={D,G,S:porGD(D,'pv')}; const hoje=new Date().toISOString().slice(0,10);
+    const tipoArq='Remanejamento '+({venc:'vencimentos',parado:'sem giro',ambos:'vencimentos e sem giro'}[V.fonte]||'');   // vai no nome de cada arquivo
     if(modo==='geral'){
       const wb=new ExcelJS.Workbook(); wb.creator='Agente Rede São João';
-      const n=abasArquivo(wb,SC,null,{titulo:'Rede São João'});
+      wb.title='Rede São João · '+tipoArq; const n=abasArquivo(wb,SC,null,{titulo:'Rede São João · '+tipoArq});
       if(!n){ toast('Nenhum item para exportar com os filtros atuais'); return; }
-      baixar(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),`remanejamento_vencimentos_${hoje}.xlsx`);
+      baixar(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nomeArq(`Rede Sao Joao ${tipoArq} ${hoje}`)+'.xlsx');
       toast(`Planilha gerada: ${n} aba(s)`);
       return;
     }
-    // por GD: um arquivo .xlsx para cada distrital, todos dentro de um .zip
+    // por GD ou por setor (PV): um arquivo .xlsx para cada, todos dentro de um .zip.
+    // Cada arquivo traz o que sai das lojas do GD/setor e o que chega nelas, com a coluna "Sua loja é".
+    const pv=modo==='pv', campo=pv?'pv':'gd', F=pv?'S':'G';
     const JSZip=await loadJSZip(); const zip=new JSZip(); let n=0;
-    const gks=new Map(); for(const sc of Object.values(SC)) for(const g of sc.G) if(g.rows.length||(g.all||[]).length) if(!gks.has(g.k)) gks.set(g.k,g);
-    for(const g of [...gks.values()].sort((a,b)=>(a.k==='(sem GD)')-(b.k==='(sem GD)')||a.cod.localeCompare(b.cod))){
+    const gks=new Map(); for(const sc of Object.values(SC)) for(const g of sc[F]) if(g.rows.length||(g.all||[]).length) if(!gks.has(g.k)) gks.set(g.k,g);
+    let lista=[...gks.values()];
+    // com filtro de PV/GD de origem, só sai o arquivo do setor/distrital filtrado (não os que apenas recebem)
+    const fOrig=pv?V.f.pv:V.f.gd; if(fOrig.size) lista=lista.filter(g=>fOrig.has(g.k));
+    if(!lista.length){ toast('Nenhum item para exportar com os filtros atuais'); return; }
+    if(pv){ const sel=await pickGD(gdOpts(lista.map(g=>[g.k,g.gd]))); if(!sel){ toast('Exportação cancelada'); return; } lista=lista.filter(g=>sel.has(g.gd)); }
+    for(const g of lista.sort((a,b)=>(!a.cod)-(!b.cod)||a.cod.localeCompare(b.cod))){
       const wb=new ExcelJS.Workbook(); wb.creator='Agente Rede São João';
-      const papel=x=>{ const o=x.o._ro&&x.o._ro.gd===g.k, d=x.rd&&x.rd.gd===g.k; return o&&d?'Origem e destino':o?'Origem (evitar perda)':'Destino (recebe)'; };
-      const k=abasArquivo(wb,SC,g.k,{titulo:`${g.nome}${g.cod?' · distrital '+g.cod:''}`,gdK:g.k,papel});
+      const papel=x=>{ const o=x.o._ro&&x.o._ro[campo]===g.k, d=x.rd&&x.rd[campo]===g.k; return o&&d?'Origem e destino':o?'Origem (evitar perda)':'Destino (recebe)'; };
+      const k=abasArquivo(wb,SC,g.k,pv?{titulo:`${g.nome}${g.cod?' · setor '+g.cod:''} · ${tipoArq}`,nivel:'pv',pTit:'NO SEU SETOR',papel}:{titulo:`${g.nome}${g.cod?' · distrital '+g.cod:''} · ${tipoArq}`,gdK:g.k,papel});
       if(!k) continue;
-      zip.file(nomeArq(`${g.cod?g.cod+' ':''}${g.nome}`)+'.xlsx', await wb.xlsx.writeBuffer()); n++; }
+      zip.file(nomeArq(`${g.cod?g.cod+' ':''}${g.nome} ${tipoArq}`)+'.xlsx', await wb.xlsx.writeBuffer()); n++; }
     if(!n){ toast('Nenhum item para exportar com os filtros atuais'); return; }
-    baixar(await zip.generateAsync({type:'blob'}),`remanejamento_vencimentos_por_GD_${hoje}.zip`);
-    toast(`Arquivo .zip gerado: ${n} distritais, uma planilha para cada`);
+    baixar(await zip.generateAsync({type:'blob'}),nomeArq(`${tipoArq} por ${pv?'setor':'GD'} ${hoje}`)+'.zip');
+    toast(`Arquivo .zip gerado: ${n} ${pv?'setores':'distritais'}, uma planilha para cada`);
   }catch(err){ V.sim._force=null; if(V.res) allocate(V.res); console.error(err); toast('Não consegui gerar a exportação ('+err.message+'). Verifique a internet e tente de novo.'); }
   finally{ if(btn){ btn.disabled=false; btn.textContent=lab; } }
 }
 
+/* ========= responsáveis (PV/GD) por loja e linha · última venda na loja ========= */
+let _ir=null,_irK='';
+function irGet(){ const k=['UN','PPP'].map(m=>S.D.IQ.data[m]?S.D.IQ.data[m].loadedAt:'').join('|'); if(!_ir||_irK!==k){ _ir=iqResp(); _irK=k; _ir.cid=new Map(); for(const l of _ir.resp.values()){ const kk=nTxt(l.cidade)+'/'+l.uf; if(!_ir.cid.has(kk)) _ir.cid.set(kk,[]); _ir.cid.get(kk).push(l); } _ir.lnP=new Map(); } return _ir; }
+const temIQ=()=>!!(S.D.IQ.data.UN||S.D.IQ.data.PPP);
+function lnProd(prod){ const ir=irGet(); if(!ir.lnP.has(prod)) ir.lnP.set(prod,marcaDe(prod,ir).ln); return ir.lnP.get(prod); }
+// PV/GD da loja para a linha do produto; sem a loja no IQVIA, usa o PV mais comum da linha na mesma cidade (marcado como estimado)
+function respLoja(cnpj, prod){ const ir=irGet(); const ln=lnProd(prod); const l=ir.resp.get(cnpj); let r=l&&l.resp[ln], est=false;
+  if(!r){ const lj=sjL(cnpj)||bl(cnpj); const cid=lj?nTxt(lj.cidade)+'/'+lj.uf:''; const ls=ir.cid.get(cid)||[]; const n=new Map(); for(const x of ls){ const rr=x.resp[ln]; if(rr){ const k=rr.gd+'|'+rr.pv; n.set(k,{r:rr,c:((n.get(k)||{}).c||0)+1}); } } const b=[...n.values()].sort((a,b)=>b.c-a.c)[0]; if(b){ r=b.r; est=true; } }
+  return r?{raw:r,ln,est,pv:titulo(nome(r.pv)),pvc:r.pv.split(' ')[0],gd:titulo(nome(r.gd)),gdc:r.gd.split(' ')[0]}:{raw:null,ln,est:false,pv:'',pvc:'',gd:'',gdc:''}; }
+function respHtml(r, ln, curto){ const cls=ln==='INFINITY'?'inf':'prm'; if(!r) return temIQ()?`<span class="pill ${cls}">${ln==='INFINITY'?'INF':'PRM'}</span> <span class="mini">PV não identificado</span>`:`<span class="mini">PV/GD: carregue o IQVIA</span>`;
+  const pv=titulo(nome(r.pv)); return `<span class="pill ${cls}" title="linha do produto">${ln==='INFINITY'?'INF':'PRM'}</span> <b>${esc(curto?pv.split(' ')[0]+' '+(pv.split(' ').pop()||''):pv)}</b>${curto?'':' <span class="mini">· GD '+esc(titulo(nome(r.gd)))+'</span>'}`; }
+function sjProdKey(prod){ if(!SJ.agg) return prod; if(!SJ.pn){ SJ.pn=new Map(); for(const key in SJ.agg.k){ const p_=key.slice(key.indexOf('\t')+1); if(!SJ.pn.has(nTxt(p_))) SJ.pn.set(nTxt(p_),p_); } } return SJ.pn.get(nTxt(prod))||prod; }
+// última venda da loja para o produto (venda da rede): mês, quantidade, meses sem venda, un nos últimos 3 e 12 meses
+function ultVenda(cnpj, prod){ if(!cnpj) return null; if(!SJ.agg) return HM?ultVendaH(cnpj,prod):null; const mo=SJ.agg.k[cnpj+'\t'+sjProdKey(prod)]; const R_=sjRef(SJ.agg).ref, now=SJ.agg.maxYm;
+  const o={nunca:true,ym:-1,q:0,semMeses:null,u3:0,u12:0,hist:[],desde:SJ.agg.minYm}; if(!mo) return o;
+  for(const y in mo){ const yy=+y, q=mo[y][0]; if(q>0&&yy>o.ym){ o.ym=yy; o.q=q; } if(yy>R_-3&&yy<=R_) o.u3+=q; if(yy>R_-12&&yy<=R_) o.u12+=q; }
+  o.nunca=o.ym<0; if(!o.nunca) o.semMeses=now-o.ym; for(let y=now-5;y<=now;y++) o.hist.push([y,mo[y]?mo[y][0]:0]); return o; }
+let _hIdx=null;
+function hIdx(){ if(_hIdx&&_hIdx.hm===HM) return _hIdx; const byMarca=new Map(), aprMarca=new Map(), aprN=new Map();
+  for(const a in HM.am){ const m=HM.am[a]; aprMarca.set(a,m); aprN.set(nTxt(a),a); if(!byMarca.has(m)) byMarca.set(m,[]); byMarca.get(m).push(a); }
+  return _hIdx={hm:HM,byMarca,aprMarca,aprN,pm:new Map()}; }
+function ultVendaH(cnpj,prod){ const ix=hIdx(); if(!ix.pm.has(prod)) ix.pm.set(prod,matchProduto(prod,ix)); const pm=ix.pm.get(prod);
+  const o={nunca:true,ym:-1,q:0,semMeses:null,u3:0,u12:0,hist:[],desde:HM.minYm}; if(!pm.marca){ o.semProd=true; return o; }
+  const aprs=pm.apr?[pm.apr]:(ix.byMarca.get(pm.marca)||[]); const R_=HM.ref, now=HM.maxYm; const tot={};
+  for(const a of aprs){ const mo=HM.k[cnpj+'\t'+a]; if(mo) for(const y in mo) tot[y]=(tot[y]||0)+mo[y]; }
+  for(const y in tot){ const yy=+y, q=tot[y]; if(q>0&&yy>o.ym){ o.ym=yy; o.q=q; } if(yy>R_-3&&yy<=R_) o.u3+=q; if(yy>R_-12&&yy<=R_) o.u12+=q; }
+  o.nunca=o.ym<0; if(!o.nunca) o.semMeses=now-o.ym; for(let y=now-5;y<=now;y++) o.hist.push([y,tot[y]||0]); return o; }
+const ymLab=ym=>ym<0?'–':MES[ym%12]+'/'+String(Math.floor(ym/12)).slice(2);
+function ultHtml(uv){ if(!uv) return `<span class="mini">carregue a venda da rede ou o IQVIA mês a mês</span>`; if(uv.semProd) return `<span class="mini">produto fora do IQVIA</span>`; if(uv.nunca) return `<b class="neg">nunca vendeu</b><span class="sub">desde ${ymLab(uv.desde)}</span>`;
+  const cls=uv.semMeses>=6?'neg':uv.semMeses>=3?'':'pos'; return `<b class="${cls}">${ymLab(uv.ym)}</b> <span class="mini">${Math.round(uv.q)} un</span><span class="sub">${uv.semMeses===0?'vendeu este mês':uv.semMeses===1?'há 1 mês':'há '+uv.semMeses+' meses'} · 12 m: ${Math.round(uv.u12)} un</span>`; }
+function histChips(uv){ if(!uv||!uv.hist.length) return ''; return `<span class="tm">${uv.hist.map(([y,q])=>`<span class="tmc ${q>0?'on':''}" title="${ymLab(y)}: ${q>0?Math.round(q)+' un':'sem venda'}"><i>${MES[y%12]}</i>${q>0?Math.round(q):'—'}</span>`).join('')}</span>`; }
+
+/* ========= listas: Vencimentos e Sem giro (consulta e exportação, sem o motor de transferência) ========= */
+const L={ venc:{q:'',sort:'val',dir:1,lim:300,f:{uf:new Set(),pv:new Set(),gd:new Set(),marca:new Set(),st:new Set()}},
+          parado:{q:'',sort:'custo',dir:-1,lim:300,minEst:1,f:{uf:new Set(),pv:new Set(),gd:new Set(),marca:new Set(),st:new Set()}} };
+const LST={venc:{sem:'Loja não vende há 90 dias',cobre:'A loja vende até a validade',vendeu:'Vende, mas não cobre o saldo'},parado:{nunca:'Nunca vendeu nesta loja',venc:'Também vence em '+'%p'+' dias',recente:'Vendia até há pouco (3 a 6 meses)',antigo:'Sem venda há mais de 6 meses'}};
+function lojaDe(it){ const cn=it.cnpj||(baseOrigem(it)||{}).cnpj||''; const b=bl(cn), sj=sjL(cn); const l=[...allModels()].map(m=>m.lojas.get(cn)).find(Boolean);
+  return {cn, nome:(b&&b.nome)||it.loja||(sj&&titulo(sj.nome))||'', cod:(b&&b.cod)||it.fil||(sj&&sj.id)||'', cidade:(b&&b.cidade)||(sj&&sj.cidade)||(l&&l.cidade)||'', uf:(b&&b.uf)||(sj&&sj.uf)||(l&&l.uf)||it.uf||'', end:b?endBase(b):(addr(cn)||'')}; }
+function listaItens(kind){
+  const parSet=new Set(V.parado.map(pkey)); const vencMap=new Map(); for(const it of V.rows){ const k=pkey(it); const d=diasV(it); if(d==null) continue; if(!vencMap.has(k)||d<vencMap.get(k).d) vencMap.set(k,{d,val:it.val,saldo:it.saldo}); }
+  const src=kind==='venc'?V.rows.filter(noPrazo):V.parado; const out=[];
+  src.forEach((it,i)=>{ const lj=lojaDe(it); const r=respLoja(lj.cn,it.prod); const uv=ultVenda(lj.cn,it.prod); const uvOk=uv&&!uv.semProd?uv:null; const custo=it.saldo*(it.cu||it.pu||0);
+    const o={i,it,lj,r,uv,custo,prod:it.prod,saldo:it.saldo};
+    if(kind==='venc'){ o.dias=diasV(it); o.meses=Math.max(0.25,(o.dias||0)/30.4); o.giro=uvOk?uvOk.u3/3:0; o.par=parSet.has(pkey(it)); o.st=o.par||(uvOk&&uvOk.u3===0)?'sem':(o.giro*o.meses>=it.saldo?'cobre':'vendeu'); }
+    else { const vm=vencMap.get(pkey(it)); o.venc=vm&&vm.d<=V.prazo?vm:null; o.vencAny=vm||null; o.st=o.venc?'venc':(!uvOk||uvOk.nunca)?'nunca':uvOk.semMeses>=6?'antigo':'recente'; }
+    out.push(o); });
+  return out; }
+function listaFiltrada(kind, all){ const st=L[kind], F=st.f, q=nTxt(st.q);
+  return all.filter(o=>{ if(kind==='parado'&&o.saldo<st.minEst) return false; if(F.uf.size&&!F.uf.has(o.lj.uf)) return false; if(F.pv.size&&!F.pv.has(o.r.pv)) return false; if(F.gd.size&&!F.gd.has(o.r.gd)) return false; if(F.marca.size&&!F.marca.has(o.prod)) return false; if(F.st.size&&!F.st.has(o.st)) return false;
+    if(q&&!nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod).includes(q)) return false; return true; }); }
+function renderLista(kind){
+  const isV=kind==='venc'; const st=L[kind];
+  if(isV&&!V.rows.length) return `<div class="empty"><h2>Nenhuma planilha de produtos a vencer carregada</h2>Carregue a extração de <b>produtos a vencer</b> do portal da rede (Data Vencimento · CNPJ Loja · Nome Produto · Qtde. Saldo · Custo) pelo botão <b>Carregar planilhas</b>.</div>`;
+  if(!isV&&!V.parado.length) return `<div class="empty"><h2>Nenhuma planilha de produtos sem giro carregada</h2>Carregue a extração de <b>produtos sem giro 90 dias</b> do portal da rede (ID Loja · Nome Loja · CNPJ Loja · Nome Produto · Qtde. Estoque · Estoque Custo) pelo botão <b>Carregar planilhas</b>.</div>`;
+  const all=listaItens(kind); const list=listaFiltrada(kind,all);
+  const sk={val:o=>o.dias??9e9,loja:o=>o.lj.nome,pv:o=>o.r.pv,prod:o=>o.prod,saldo:o=>o.saldo,custo:o=>o.custo,ult:o=>o.uv?(o.uv.nunca?-1:o.uv.ym):-2,giro:o=>o.giro||0,u12:o=>o.uv?o.uv.u12:0}[st.sort]||(o=>o.custo);
+  list.sort((a,b)=>{ const x=sk(a),y=sk(b); return (typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*st.dir || b.custo-a.custo; });
+  const sm=f=>list.reduce((s_,o)=>s_+f(o),0); const nL=new Set(list.map(o=>o.lj.cn||o.lj.nome)).size;
+  const cnt=k=>all.filter(o=>o.st===k).length; const lab=k=>LST[kind][k].replace('%p',V.prazo);
+  const th=(k,l,r,tt)=>`<th class="${r?'r ':''}${st.sort===k?'sorted':''}" data-lsort="${k}"${tt?` title="${tt}"`:''}>${l}${st.sort===k?(st.dir<0?' ▼':' ▲'):''}</th>`;
+  const ufs=[...new Set(all.map(o=>o.lj.uf).filter(Boolean))].sort(); const cM=(f)=>{ const m=new Map(); for(const o of all){ const k=f(o); if(k) m.set(k,(m.get(k)||0)+1); } return [...m].sort((a,b)=>a[0].localeCompare(b[0],'pt-BR')); };
+  const kp=isV?`<div class="kpis">
+    <div class="kpi"><div class="l">Itens a vencer em ${V.prazo} dias</div><div class="v">${list.length.toLocaleString('pt-BR')} un</div><div class="d">${sm(o=>o.saldo).toLocaleString('pt-BR')} un em ${nL.toLocaleString('pt-BR')} lojas</div></div>
+    <div class="kpi"><div class="l">Valor a custo</div><div class="v">${fmtRk(sm(o=>o.custo),'PPP')}</div><div class="d">${list.filter(o=>o.dias!=null&&o.dias<=45).length} itens vencem em até 45 dias</div></div>
+    <div class="kpi"><div class="l">Loja não vende há 90 dias</div><div class="v neg">${list.filter(o=>o.st==='sem').length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(sm(o=>o.st==='sem'?o.custo:0),'PPP')} · transferir é o caminho</div></div>
+    <div class="kpi"><div class="l">A loja vende até a validade</div><div class="v pos">${list.filter(o=>o.st==='cobre').length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(sm(o=>o.st==='cobre'?o.custo:0),'PPP')} · acompanhar</div></div>
+    <div class="kpi"><div class="l">Vende, mas não cobre</div><div class="v">${list.filter(o=>o.st==='vendeu').length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(sm(o=>o.st==='vendeu'?o.custo:0),'PPP')} · transferir parte</div></div>
+  </div>`:`<div class="kpis">
+    <div class="kpi"><div class="l">Itens sem giro há 90 dias</div><div class="v">${list.length.toLocaleString('pt-BR')} un</div><div class="d">${sm(o=>o.saldo).toLocaleString('pt-BR')} un em ${nL.toLocaleString('pt-BR')} lojas${st.minEst>1?' · estoque ≥ '+st.minEst+' un':''}</div></div>
+    <div class="kpi"><div class="l">Valor parado a custo</div><div class="v">${fmtRk(sm(o=>o.custo),'PPP')}</div><div class="d">${list.filter(o=>o.saldo>=5).length.toLocaleString('pt-BR')} itens com 5 un ou mais</div></div>
+    <div class="kpi"><div class="l">Nunca vendeu na loja</div><div class="v neg">${list.filter(o=>o.st==='nunca').length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(sm(o=>o.st==='nunca'?o.custo:0),'PPP')}${SJ.agg?' · desde '+ymLab(SJ.agg.minYm):HM?' · desde '+ymLab(HM.minYm):''}</div></div>
+    <div class="kpi"><div class="l">Também vence em ${V.prazo} dias</div><div class="v neg">${list.filter(o=>o.venc).length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(sm(o=>o.venc?o.custo:0),'PPP')} · prioridade máxima</div></div>
+    <div class="kpi"><div class="l">Sem venda há mais de 6 meses</div><div class="v">${list.filter(o=>o.st==='antigo').length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(sm(o=>o.st==='antigo'?o.custo:0),'PPP')}</div></div>
+  </div>`;
+  const ctl=`<div class="bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px">${isV?prazoCtl(0):`<b style="font-size:13px">Estoque mínimo</b><div class="seg">${[1,2,3,5,10].map(k=>`<button class="${st.minEst===k?'on':''}" data-minest="${k}">${k===1?'todos':k+' un'}</button>`).join('')}</div><span class="mini">mostra só lojas com pelo menos esse estoque parado do produto</span>`}
+    <span class="mini" style="margin-left:auto">${isV?`vencem até ${new Date(Date.now()+V.prazo*864e5).toLocaleDateString('pt-BR')}`:'sem venda na loja há 90 dias segundo o portal da rede'}${SJ.agg?' · última venda pela venda da rede até '+sjRef(SJ.agg).ate:HM?' · última venda pelo IQVIA mês a mês até '+ymLab(HM.maxYm)+(HM.aberto?' (parcial)':''):''}</span></div>`;
+  const pre=`lst_${kind}_`;
+  const bar=`<div class="bar">
+    ${msel(pre+'st','Situação','situações',Object.keys(LST[kind]).map(k=>[k,lab(k),cnt(k)+' itens']))}
+    ${msel(pre+'marca','Produtos','produtos',cM(o=>o.prod).map(([p_,n])=>[p_,p_,n+' itens']))}
+    <div class="chips"><button class="chip ${!st.f.uf.size?'on':''}" data-luf="">Todas UF</button>${ufs.map(u=>`<button class="chip ${st.f.uf.has(u)?'on':''}" data-luf="${u}">${u}</button>`).join('')}</div>
+    ${msel(pre+'gd','GD','GDs',cM(o=>o.r.gd).map(([g,n])=>[g,g,n+' itens']))}
+    ${msel(pre+'pv','PV','PVs',cM(o=>o.r.pv).map(([p_,n])=>[p_,p_,n+' itens']))}
+    <input type="search" id="lq" placeholder="Buscar loja, produto, PV…" value="${esc(st.q)}">
+    <button class="btn" id="lexp" style="padding:6px 11px;font-size:12px">Exportar (.xlsx)</button><button class="btn" id="lexpGd" style="padding:6px 11px;font-size:12px" title="um arquivo por GD, num .zip">Por GD (.zip)</button><button class="btn" id="lexpPv" style="padding:6px 11px;font-size:12px" title="um arquivo por setor (PV), num .zip">Por setor (.zip)</button>
+  </div>`;
+  const semIQ=temIQ()?'':`<div class="hint">Para ver o <b>PV e o GD</b> de cada loja, carregue também a extração do IQVIA (Regional › Distrital › Setor › …): é dela que vem quem atende cada loja em cada linha.</div>`;
+  const rows=list.slice(0,st.lim).map(o=>`<tr class="row" data-li="${o.i}">
+    ${isV?`<td><b class="${o.dias!=null&&o.dias<=45?'neg':''}">${fmtD(o.it.val)}</b><span class="sub">${o.dias==null?'':o.dias<0?'vencido':'em '+o.dias+' dias'}</span></td>`:''}
+    <td><b>${esc(o.lj.nome)}</b>${o.lj.cod?` <span class="cod">loja ${esc(o.lj.cod)}</span>`:''}<span class="sub">${esc(o.lj.end||(o.lj.cidade?titulo(o.lj.cidade)+'/'+o.lj.uf:''))}</span></td>
+    <td style="white-space:nowrap">${o.r.pv?`<span class="pill ${o.r.ln==='INFINITY'?'inf':'prm'}">${o.r.ln==='INFINITY'?'INF':'PRM'}</span> <b>${esc(o.r.pv)}</b>${o.r.est?' <span class="pill new sm" title="loja não está no IQVIA; PV estimado pela cidade">estimado</span>':''}<span class="sub">GD ${esc(o.r.gd)}</span>`:`<span class="pill ${o.r.ln==='INFINITY'?'inf':'prm'}">${o.r.ln==='INFINITY'?'INF':'PRM'}</span> <span class="mini">${temIQ()?'não identificado':'–'}</span>`}</td>
+    <td>${esc(o.prod)}${!isV&&o.vencAny?`<span class="sub ${o.venc?'neg':''}">vence ${fmtD(o.vencAny.val)}${o.venc?' · dentro do prazo':''}</span>`:''}${isV&&o.par?'<span class="sub neg">sem giro há 90 dias nesta loja</span>':''}</td>
+    <td class="r"><b>${o.saldo} un</b></td><td class="r">${fmtR(o.custo,'PPP')}</td>
+    <td style="white-space:nowrap">${ultHtml(o.uv)}${isV?`<span class="sub">média 3 meses: ${o.giro?o.giro.toLocaleString('pt-BR',{maximumFractionDigits:1})+' un/mês':'–'}</span>`:''}<div style="margin-top:4px">${histChips(o.uv)}</div></td>
+    <td><span class="st ${o.st==='cobre'?'uf':o.st==='vendeu'||o.st==='recente'?'ouf':'sem'}">${lab(o.st)}</span></td></tr>`).join('');
+  return `${ctl}${kp}${semIQ}${bar}<div class="card tbl lst"><table>
+    <thead><tr>${isV?th('val','Validade'):''}${th('loja','Loja')}${th('pv','PV · GD')}${th('prod','Produto')}${th('saldo',isV?'Saldo':'Estoque',1)}${th('custo','Custo',1)}${th('ult','Última venda na loja · últimos 6 meses (un)',0,'última venda do produto nesta loja e venda mês a mês, pela venda da rede')}<th>Situação</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    ${list.length>st.lim?`<div style="text-align:center;padding:10px"><button class="btn" id="lmais">Mostrar mais ${Math.min(300,list.length-st.lim)} de ${(list.length-st.lim).toLocaleString('pt-BR')} restantes</button></div>`:''}
+    <div class="foot">${list.length.toLocaleString('pt-BR')} itens${list.length>st.lim?' (mostrando '+st.lim+')':''} · ${esc(isV?V.fileName:V.paradoFile)} · valores a custo · clique em <b>Transferências</b> para ver para onde mandar</div></div>`;
+}
+function bindLista(kind){ const st=L[kind]; const $=s=>document.querySelector(s); bindMs(); if(kind==='venc') bindPrazo();
+  document.querySelectorAll('[data-minest]').forEach(b=>b.onclick=()=>{ st.minEst=+b.dataset.minest; st.lim=300; render(); });
+  document.querySelectorAll('[data-luf]').forEach(b=>b.onclick=()=>{ const u=b.dataset.luf; if(!u) st.f.uf.clear(); else st.f.uf.has(u)?st.f.uf.delete(u):st.f.uf.add(u); render(); });
+  const q=$('#lq'); if(q) q.addEventListener('input',e=>{ st.q=e.target.value; st.lim=300; refreshKeepFocus(); });
+  document.querySelectorAll('th[data-lsort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.lsort; if(st.sort===k) st.dir*=-1; else { st.sort=k; st.dir=(k==='loja'||k==='pv'||k==='prod'||k==='val')?1:-1; } render(); });
+  const m=$('#lmais'); if(m) m.onclick=()=>{ st.lim+=300; render(); };
+  const e1=$('#lexp'); if(e1) e1.onclick=()=>exportLista(kind,'geral'); const e2=$('#lexpGd'); if(e2) e2.onclick=()=>exportLista(kind,'gd'); const e3=$('#lexpPv'); if(e3) e3.onclick=()=>exportLista(kind,'pv'); }
+/* exportação das listas: aba Itens (uma linha por loja × produto) + aba Por loja */
+function colsLista(kind){ const isV=kind==='venc'; const vc=o=>o.dias!=null&&o.dias<=45?XC.neg:null;
+  const g=[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:o=>+o.lj.cod||o.lj.cod||''},{h:'Loja',b:1,v:o=>o.lj.nome},{h:'Cidade/UF',v:o=>cidUF(o.lj.cidade,o.lj.uf)}]},
+    {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'Linha',v:o=>o.r.ln==='INFINITY'?'INF':'PRM'},{h:'PV',v:o=>o.r.pv+(o.r.est?' (estimado)':'')},{h:'GD',v:o=>o.r.gd}]},
+    {t:'PRODUTO',bg:XC.prd,tc:XC.prdT,cols:[{h:'Produto',b:1,v:o=>o.prod}].concat(isV?[{h:'Validade',v:o=>fmtD(o.it.val),cor:vc},{h:'Vence em',fmt:XF.dias,v:o=>o.dias,cor:vc}]:[{h:'Validade mais próxima',v:o=>o.vencAny?fmtD(o.vencAny.val):''},{h:'Vence em',fmt:XF.dias,v:o=>o.vencAny?o.vencAny.d:null,cor:o=>o.venc?XC.neg:null}])},
+    {t:isV?'SALDO':'ESTOQUE PARADO',bg:XC.qtd,tc:XC.qtdT,cols:[{h:isV?'Saldo':'Estoque',fmt:XF.un,b:1,v:o=>o.saldo},{h:'Custo',fmt:XF.rs,b:1,v:o=>Math.round(o.custo*100)/100}]},
+    {t:'VENDA NESTA LOJA',bg:XC.dst,tc:XC.dstT,cols:[{h:'Última venda',v:o=>o.uv?(o.uv.nunca?'nunca':ymLab(o.uv.ym)):''},{h:'Meses sem venda',fmt:'0',v:o=>o.uv&&!o.uv.nunca?o.uv.semMeses:null,cor:o=>o.uv&&(o.uv.nunca||o.uv.semMeses>=6)?XC.neg:null},{h:'Últimos 3 meses',fmt:XF.un,v:o=>o.uv?Math.round(o.uv.u3):null},{h:'Últimos 12 meses',fmt:XF.un,v:o=>o.uv?Math.round(o.uv.u12):null}].concat(isV?[{h:'Venda/mês',fmt:XF.un,v:o=>Math.round((o.giro||0)*10)/10}]:[])},
+    {t:'SITUAÇÃO',bg:XC.ctl,tc:XC.ctlT,cols:[{h:'Situação',v:o=>LST[kind][o.st].replace('%p',V.prazo),cor:o=>o.st==='sem'||o.st==='nunca'||o.st==='venc'?XC.neg:null}]},
+    {t:'ENDEREÇO',bg:XC.prd,tc:XC.mut,cols:[{h:'Endereço',v:o=>o.lj.end}]}];
+  return g; }
+function abasLista(wb, kind, list, titulo_){ const isV=kind==='venc'; const cg=colsLista(kind); const ord=[...list].sort((a,b)=>a.lj.nome.localeCompare(b.lj.nome,'pt-BR')||(isV?(a.dias??9e9)-(b.dias??9e9):b.custo-a.custo));
+  xSheet(wb,isV?'A vencer':'Sem giro',cg,ord,{fixas:3,bloco:o=>o.lj.cn||o.lj.nome,grupo:o=>o.lj.cn||o.lj.nome,total:somaCols([isV?'Saldo':'Estoque']),topo:[{t:titulo_,f:{bold:true,size:12},h:20}]});
+  const porL=new Map(); for(const o of ord){ const k=o.lj.cn||o.lj.nome; const e=porL.get(k)||{lj:o.lj,pv:new Set(),gd:new Set(),n:0,un:0,custo:0,crit:0}; e.n++; e.un+=o.saldo; e.custo+=o.custo; if(o.r.pv) e.pv.add(o.r.pv); if(o.r.gd) e.gd.add(o.r.gd); if(o.st==='sem'||o.st==='nunca'||o.st==='venc') e.crit++; porL.set(k,e); }
+  const lr=[...porL.values()].sort((a,b)=>b.custo-a.custo);
+  xSheet(wb,'Por loja',[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:e=>+e.lj.cod||e.lj.cod||''},{h:'Loja',b:1,v:e=>e.lj.nome},{h:'Cidade/UF',v:e=>cidUF(e.lj.cidade,e.lj.uf)},{h:'PV',v:e=>[...e.pv].join(' / ')},{h:'GD',v:e=>[...e.gd].join(' / ')}]},
+    {t:isV?'A VENCER':'PARADO',bg:XC.qtd,tc:XC.qtdT,cols:[{h:'Itens',fmt:'0',v:e=>e.n},{h:'Unidades',fmt:XF.un,v:e=>e.un},{h:'Custo',fmt:XF.rs,b:1,v:e=>Math.round(e.custo*100)/100},{h:isV?'Loja não vende':'Nunca vendeu / vence',fmt:'0',v:e=>e.crit,cor:e=>e.crit?XC.neg:null}]}],lr,{fixas:2,total:somaCols(['Itens','Unidades']),topo:[{t:titulo_+' · resumo por loja',f:{bold:true,size:12},h:20}]}); }
+async function exportLista(kind, modo){ const isV=kind==='venc'; const btn=document.getElementById(modo==='gd'?'lexpGd':modo==='pv'?'lexpPv':'lexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
+  try{ const ExcelJS=await loadExcelJS(); const list=listaFiltrada(kind,listaItens(kind)); if(!list.length){ toast('Nenhum item com os filtros atuais'); return; }
+    const st=L[kind]; const fl=[isV?`vence em até ${V.prazo} dias`:`sem giro há 90 dias${st.minEst>1?' · estoque ≥ '+st.minEst+' un':''}`]; for(const k of ['uf','gd','pv','marca','st']) if(st.f[k].size) fl.push({uf:'UF',gd:'GD',pv:'PV',marca:'produtos',st:'situação'}[k]+': '+[...st.f[k]].map(x=>k==='st'?LST[kind][x].replace('%p',V.prazo):x).join(', ')); if(st.q) fl.push('busca: "'+st.q+'"');
+    const base=(isV?'Produtos a vencer':'Produtos sem giro 90 dias')+' · Rede São João · '+new Date().toLocaleDateString('pt-BR')+' · '+fl.join(' · '); const hoje=new Date().toISOString().slice(0,10); const nm=isV?'a_vencer':'sem_giro'; const tipoL=isV?'A vencer':'Sem giro';
+    if(modo==='geral'){ const wb=new ExcelJS.Workbook(); abasLista(wb,kind,list,base); baixar(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nomeArq(`Rede Sao Joao ${tipoL} ${hoje}`)+'.xlsx'); toast('Planilha gerada'); return; }
+    const JSZip=await loadJSZip(); const zip=new JSZip(); const pv=modo==='pv'; const G=new Map(); for(const o of list){ const k=(pv?o.r.pv:o.r.gd)||(pv?'Setor não identificado':'GD não identificado'); if(!G.has(k)) G.set(k,[]); G.get(k).push(o); }
+    let grupos=[...G].sort();
+    if(pv){ const gdDe=rows=>(rows[0].r.raw&&rows[0].r.raw.gd)||''; const sel=await pickGD(gdOpts(grupos.map(([g,rows])=>[g,gdDe(rows)]))); if(!sel){ toast('Exportação cancelada'); return; } grupos=grupos.filter(([g,rows])=>sel.has(gdDe(rows))); }
+    for(const [g,rows] of grupos){ const wb=new ExcelJS.Workbook(); const cd=pv?rows[0].r.pvc:rows[0].r.gdc; abasLista(wb,kind,rows,`${g}${cd?(pv?' · setor ':' · distrital ')+cd:''} · ${base}`); zip.file(nomeArq(`${cd?cd+' ':''}${g} ${tipoL}`)+'.xlsx',await wb.xlsx.writeBuffer()); }
+    baixar(await zip.generateAsync({type:'blob'}),`${nm}_por_${pv?'setor':'GD'}_${hoje}.zip`); toast(`Arquivo .zip gerado: ${grupos.length} ${pv?'setores':'distritais'}`);
+  }catch(err){ console.error(err); toast('Não consegui gerar a exportação ('+err.message+')'); } finally{ if(btn){ btn.disabled=false; btn.textContent=lab; } } }
+
+/* ========= ESTOQUE DA REDE: cobertura por produto + parado + vencendo ========= */
+V.csort='risco'; V.cdir=-1;
+function cobData(){ const P_=new Map(); const g=p=>{ const k=nTxt(p); if(!P_.has(k)) P_.set(k,{prod:p,cob:null,parUn:0,parR:0,parL:new Set(),vUn:0,vR:0,vL:new Set(),venda3:0}); return P_.get(k); };
+  for(const c of V.cob) g(c.prod).cob=c;
+  for(const p_ of V.parado){ const e=g(p_.prod); e.parUn+=p_.saldo; e.parR+=p_.saldo*(p_.cu||0); e.parL.add(p_.cnpj||p_.loja); }
+  for(const it of V.rows) if(noPrazo(it)){ const e=g(it.prod); e.vUn+=it.saldo; e.vR+=it.saldo*(it.cu||it.pu||0); e.vL.add(it.cnpj||it.loja); }
+  if(SJ.agg){ const R_=sjRef(SJ.agg).ref; for(const key in SJ.agg.k){ const t=key.indexOf('\t'); const pn=nTxt(key.slice(t+1)); const e=P_.get(pn); if(!e) continue; const mo=SJ.agg.k[key]; for(let y=R_-2;y<=R_;y++) if(mo[y]) e.venda3+=mo[y][0]; } }
+  for(const e of P_.values()){ e.risco=e.parR+e.vR; e.g30=e.cob?e.cob.g30:(SJ.agg?e.venda3/3:null); e.dias=e.cob&&e.cob.dias!=null?e.cob.dias:null; }
+  return [...P_.values()]; }
+function acaoCob(e){ const a=[]; const c=e.cob;
+  if(c&&c.cd>0&&e.dias!=null&&e.dias>120) a.push(`segurar abastecimento (${c.cd.toLocaleString('pt-BR')} un no CD)`);
+  else if(e.dias!=null&&e.dias>120) a.push('não abastecer até baixar a cobertura');
+  if(e.vR>0) a.push('remanejar o que vence'); if(e.parR>0) a.push('remanejar o parado');
+  if(e.dias!=null&&e.dias<30&&e.g30>0) a.push('cobertura curta: abastecer');
+  return a.join(' · ')||'–'; }
+function renderCob(){
+  if(!V.cob.length&&!V.parado.length&&!V.rows.length) return `<div class="empty"><h2>Nenhum dado de estoque carregado</h2>Carregue pelo botão <b>Carregar planilhas</b>: o resumo <b>Estoque Rede e CDs</b> (estoque, giro 30 e dias de estoque por produto), a planilha de <b>produtos sem giro 90 dias</b> e a de <b>produtos a vencer</b>. O agente reconhece cada uma sozinho.</div>`;
+  const D=cobData(); const q=nTxt(V.cq||'');
+  const list=D.filter(e=>!q||nTxt(e.prod).includes(q));
+  const sk={prod:e=>e.prod,risco:e=>e.risco,par:e=>e.parR,venc:e=>e.vR,dias:e=>e.dias??-1,est:e=>e.cob?e.cob.custo:0,cd:e=>e.cob?e.cob.cd:0,g30:e=>e.g30??-1}[V.csort]||(e=>e.risco);
+  list.sort((a,b)=>{ const x=sk(a),y=sk(b); return (typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*V.cdir; });
+  const sm=f=>D.reduce((s_,e)=>s_+f(e),0);
+  const estR=sm(e=>e.cob?e.cob.custo:0), estUn=sm(e=>e.cob?e.cob.rede:0), cdUn=sm(e=>e.cob?e.cob.cd:0), g30=sm(e=>e.cob?e.cob.g30:0);
+  const altos=D.filter(e=>e.dias!=null&&e.dias>120);
+  const th=(k,lab,r,tt)=>`<th class="${r?'r ':''}${V.csort===k?'sorted':''}" data-csort="${k}"${tt?` title="${tt}"`:''}>${lab}${V.csort===k?(V.cdir<0?' ▼':' ▲'):''}</th>`;
+  const dCls=d=>d==null?'':d>120?'neg':d>90?'':'pos';
+  return `<div class="kpis">
+    <div class="kpi"><div class="l">Estoque da rede</div><div class="v">${V.cob.length?fmtRk(estR,'PPP'):'–'}</div><div class="d">${V.cob.length?estUn.toLocaleString('pt-BR')+' un a custo · '+cdUn.toLocaleString('pt-BR')+' un nos CDs':'carregue o resumo Estoque Rede e CDs'}</div></div>
+    <div class="kpi"><div class="l">Cobertura média</div><div class="v">${V.cob.length&&g30?Math.round(estUn/g30*30)+' dias':'–'}</div><div class="d">${altos.length} produtos acima de 120 dias · ${fmtRk(altos.reduce((s_,e)=>s_+(e.cob?e.cob.custo:0),0),'PPP')}</div></div>
+    <div class="kpi"><div class="l">Parado há 90 dias nas lojas</div><div class="v">${fmtRk(sm(e=>e.parR),'PPP')}</div><div class="d">${sm(e=>e.parUn).toLocaleString('pt-BR')} un · ${V.parado.length.toLocaleString('pt-BR')} itens loja × produto · a custo</div></div>
+    <div class="kpi"><div class="l">Vence em até ${V.prazo} dias</div><div class="v">${fmtRk(sm(e=>e.vR),'PPP')}</div><div class="d">${sm(e=>e.vUn).toLocaleString('pt-BR')} un · a custo</div></div>
+  </div>
+  <div class="hint">Estoque alto e giro baixo: cobertura acima de 120 dias em <span class="neg"><b>vermelho</b></span>. Com estoque no CD, o recado ao comprador é segurar o abastecimento; nas lojas, remanejar o parado antes que vire vencido. Clique no produto para abrir o remanejamento dele.</div>
+  <div class="bar"><input type="search" id="cq" placeholder="Buscar produto…" value="${esc(V.cq||'')}"></div>
+  <div class="card tbl"><table>
+    <thead><tr>${th('prod','Produto')}${th('est','Estoque rede',1,'a custo; unidades em lojas + CDs')}${th('cd','CDs',1)}${th('g30','Venda 30 dias',1,V.cob.length?'giro 30 do resumo de estoque':'média mensal do último trimestre na venda da rede')}${th('dias','Cobertura',1,'dias de estoque da rede = estoque ÷ giro 30 × 30')}${th('par','Parado 90 dias',1,'estoque em lojas sem venda do produto há 90 dias, a custo')}${th('venc','Vence em '+V.prazo+' dias',1)}${th('risco','Em risco',1,'parado + vencendo, a custo')}<th>Ação sugerida</th></tr></thead>
+    <tbody>${list.map(e=>{ const c=e.cob; return `<tr class="row" data-cprod="${esc(e.prod)}"><td><b>${esc(e.prod)}</b>${c?`<span class="sub">${c.lj.toLocaleString('pt-BR')} un em ${c.nl.toLocaleString('pt-BR')} lojas</span>`:''}</td>
+      <td class="r">${c?fmtR(c.custo,'PPP')+`<span class="sub">${c.rede.toLocaleString('pt-BR')} un</span>`:'–'}</td>
+      <td class="r">${c&&c.cd?c.cd.toLocaleString('pt-BR')+' un':'–'}</td>
+      <td class="r">${e.g30!=null?Math.round(e.g30).toLocaleString('pt-BR')+' un':'–'}</td>
+      <td class="r ${dCls(e.dias)}"><b>${e.dias!=null?Math.round(e.dias).toLocaleString('pt-BR')+' dias':(c&&c.rede&&!c.g30?'sem venda':'–')}</b></td>
+      <td class="r">${e.parR?fmtR(e.parR,'PPP')+`<span class="sub">${e.parUn.toLocaleString('pt-BR')} un · ${e.parL.size} lojas</span>`:'–'}</td>
+      <td class="r">${e.vR?fmtR(e.vR,'PPP')+`<span class="sub">${e.vUn.toLocaleString('pt-BR')} un · ${e.vL.size} lojas</span>`:'–'}</td>
+      <td class="r"><b class="${e.risco?'neg':''}">${e.risco?fmtR(e.risco,'PPP'):'–'}</b></td>
+      <td class="mini">${esc(acaoCob(e))}</td></tr>`; }).join('')}</tbody>
+  </table><div class="foot">${list.length} produtos · valores a custo · ${V.cobFile?esc(V.cobFile):'resumo de estoque não carregado'}${V.paradoFile?' · '+esc(V.paradoFile):''}</div></div>`;
+}
+function bindCob(){ const q=document.getElementById('cq'); if(q) q.addEventListener('input',e=>{ V.cq=e.target.value; refreshKeepFocus(); });
+  document.querySelectorAll('th[data-csort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.csort; if(V.csort===k) V.cdir*=-1; else { V.csort=k; V.cdir=k==='prod'?1:-1; } render(); });
+  document.querySelectorAll('tr.row[data-cprod]').forEach(r=>r.onclick=()=>{ if(!V.rows.length&&!V.parado.length) return; V.q=r.dataset.cprod; V.lim=300; if(V.rows.length&&V.parado.length&&V.fonte!=='ambos'){ V.fonte='ambos'; V.res=null; } S.tab='transf'; window.scrollTo(0,0); render(); }); }
+
 /* ========= multisseleção ========= */
 // opts: [valor, rótulo, detalhe]
-const fset = k => k.startsWith('v_') ? V.f[k.slice(2)] : S.f[k];
+const fset = k => k.startsWith('lst_') ? L[k.split('_')[1]].f[k.split('_')[2]] : k.startsWith('v_') ? V.f[k.slice(2)] : S.f[k];
 function msel(k, titulo_, plural, opts){
   const sel=fset(k); const open=S.ms===k;
   let lab; if(!sel.size) lab=`Todos os ${plural}`.replace('Todos os cidades','Todas as cidades').replace('Todos os situações','Todas').replace('Todos os lojas','Todas as lojas');
@@ -1328,37 +1830,79 @@ async function lookup(cnpj){
   return false;
 }
 function saveCache(){ try{ localStorage.setItem('sj_cnpj',JSON.stringify(S.cache)); }catch(e){ console.warn(e); } }
-/* busca automática: roda ao carregar as planilhas e ao abrir o agente, só para CNPJs ainda sem endereço */
+function allCnpjs(){ const set=new Set(); for(const md_ of allModels()) for(const c of md_.lojas.keys()) set.add(c); if(SJ.agg) for(const c in SJ.agg.lojas) set.add(c); for(const c of S.lojas.keys()) set.add(c); return [...set]; }
+/* situação cadastral na Receita: roda sozinha ao abrir o agente e ao carregar planilhas.
+   Consulta lojas ainda não consultadas e reconsulta as que têm consulta com mais de 30 dias (CNPJ pode ser baixado depois). */
 const CN={running:false,done:0,total:0,fail:0};
-function allCnpjs(){ const set=new Set(); for(const m in S.models) if(S.models[m]) for(const c of S.models[m].lojas.keys()) set.add(c); for(const c of S.lojas.keys()) set.add(c); return [...set]; }
-function cnBtn(){ const b=document.getElementById('btnCnpj'); if(!S.rows.length){ b.disabled=true; b.textContent='Endereços (Receita)'; return; }
-  const all=allCnpjs(), ok=all.filter(c=>S.cache[c]).length;
-  if(CN.running){ b.disabled=true; b.innerHTML=`Buscando endereços ${CN.done}/${CN.total}<i class="bar2" style="width:${CN.total?Math.round(CN.done/CN.total*100):0}%"></i>`; b.title='Consultando a base pública da Receita Federal'; return; }
-  b.disabled=false;
-  if(ok>=all.length){ b.textContent='Endereços'; b.title='Todos os endereços consultados. Clique para reconsultar todos.'; }
-  else { b.textContent=`Endereços ${ok}/${all.length} · completar`; b.title=`${all.length-ok} lojas sem endereço (a Receita não respondeu). Clique para tentar de novo.`; } }
-function refreshKeepFocus(){ const a=document.activeElement; const id=a&&a.id; const pos=a&&a.selectionStart; render(); if(id){ const n=document.getElementById(id); if(n){ n.focus(); if(pos!=null&&n.setSelectionRange) try{n.setSelectionRange(pos,pos);}catch(e){} } } }
+const REC_DIAS=30;
+const recVelha=c=>{ const x=S.cache[c]; return !x || !x.at || (Date.now()-x.at)>REC_DIAS*864e5; };
 async function runCnpj(force){
   if(CN.running) return;
-  const pend = force ? allCnpjs() : allCnpjs().filter(c=>!S.cache[c]);
-  if(!pend.length){ cnBtn(); return; }
-  Object.assign(CN,{running:true,done:0,total:pend.length,fail:0}); cnBtn();
-  const failed=[];
-  let i=0; const worker=async(list,out)=>{ while(i<list.length){ const c=list[i++]; const ok=await lookup(c); if(!ok) out&&out.push(c); CN.done++; if(CN.done%10===0){ saveCache(); cnBtn(); } await new Promise(r=>setTimeout(r,120)); } };
+  const pend=force?allCnpjs():allCnpjs().filter(recVelha);
+  if(!pend.length){ recStatus(); return; }
+  const antes=new Set(allCnpjs().filter(c=>sit(c)==='BAIXADA'));
+  Object.assign(CN,{running:true,done:0,total:pend.length,fail:0}); recStatus();
+  const failed=[]; let i=0;
+  const worker=async(list,out)=>{ while(i<list.length){ const c=list[i++]; const ok=await lookup(c); if(!ok&&out) out.push(c); CN.done++; if(CN.done%10===0){ saveCache(); recStatus(); } await new Promise(r=>setTimeout(r,120)); } };
   await Promise.all([0,1,2].map(()=>worker(pend,failed)));
   if(failed.length){ await new Promise(r=>setTimeout(r,2500)); i=0; const still=[]; CN.total+=failed.length; await Promise.all([0,1].map(()=>worker(failed,still))); CN.fail=still.length; }
-  saveCache(); CN.running=false; V.res=null; refreshKeepFocus(); cnBtn();
-  toast(CN.fail?`Endereços: ${CN.fail} lojas sem resposta da Receita; clique em "completar" para tentar de novo`:`Endereços da Receita atualizados`);
-}
-document.getElementById('btnCnpj').onclick=()=>{ const all=allCnpjs(); if(all.every(c=>S.cache[c])){ if(confirm('Todas as lojas já têm endereço. Reconsultar todas na Receita?')) runCnpj(true); } else runCnpj(false); };
+  saveCache(); CN.running=false; V.res=null; refreshKeepFocus(); recStatus();
+  const novas=allCnpjs().filter(c=>sit(c)==='BAIXADA'&&!antes.has(c));
+  if(novas.length) toast(`Receita: ${novas.length} loja(s) com CNPJ baixado encontrada(s)`);
+  else if(force) toast(CN.fail?`Receita: ${CN.fail} lojas sem resposta, tente de novo mais tarde`:'Situação na Receita atualizada'); }
+function recStatus(){ const el=document.getElementById('arqRec'); if(!el||!dlgArq.open) return;
+  const all=allCnpjs(); if(!all.length){ el.innerHTML=''; return; }
+  const ok=all.filter(c=>S.cache[c]), nb=all.filter(c=>sit(c)==='BAIXADA').length, ni=all.filter(c=>sit(c)==='IRREGULAR').length;
+  const ult=Math.max(0,...ok.map(c=>S.cache[c].at||0));
+  const n=x=>x.toLocaleString('pt-BR');
+  el.innerHTML=`<div class="arq-it" style="border-top:2px solid var(--line)"><span class="arq-st" style="${nb?'background:var(--neg-soft);color:var(--neg)':''}">${nb?'!':'✓'}</span>
+    <div class="arq-b"><div class="arq-t">Situação na Receita (CNPJ baixado) <span class="mini" style="font-weight:400">· consulta automática, sem precisar de arquivo</span></div>
+      <div class="mini">${CN.running?`<b>consultando ${n(CN.done)} de ${n(CN.total)}…</b>`:`${n(ok.length)} de ${n(all.length)} lojas consultadas${ult?' · última consulta em '+new Date(ult).toLocaleDateString('pt-BR'):''}`}</div>
+      <div class="mini">${nb?`<b class="neg">${n(nb)} com CNPJ baixado</b>`:'nenhuma com CNPJ baixado'}${ni?` · ${n(ni)} inapta/suspensa`:''} · reconsulta sozinha a cada ${REC_DIAS} dias</div></div>
+    ${CN.running?'':`<button class="btn" id="recNow" title="Consultar todas as lojas agora na Receita">Consultar agora</button>`}</div>`;
+  const b=document.getElementById('recNow'); if(b) b.onclick=()=>runCnpj(true); }
+function refreshKeepFocus(){ const a=document.activeElement; const id=a&&a.id; const pos=a&&a.selectionStart; render(); if(id){ const n=document.getElementById(id); if(n){ n.focus(); if(pos!=null&&n.setSelectionRange) try{n.setSelectionRange(pos,pos);}catch(e){} } } }
 
-/* ========= config ========= */
-const dlg=document.getElementById('dlg');
-const prev=()=>{ if(!cfgRef.value) return; const q=periodos(cfgRef.value); cfgPrev.innerHTML=`YTD: <b>${q.ytdR}</b><br>TRI: <b>${q.triR}</b><br>Mês: <b>${q.mes}</b><br>Mês aberto: <b>${q.aberto}</b> (parcial)<br>MAT: <b>${q.matR}</b>`; };
-cfgRef.oninput=prev;
-document.getElementById('btnCfg').onclick=()=>{ cfgRef.value=S.cfg.ref; prev(); dlg.showModal(); };
-cfgCancel.onclick=()=>dlg.close();
-cfgOk.onclick=()=>{ if(!cfgRef.value) return; S.cfg={ref:cfgRef.value}; P=periodos(S.cfg.ref); localStorage.setItem('sj_cfg',JSON.stringify(S.cfg)); dlg.close(); render(); };
+/* ========= arquivos carregados ========= */
+const dlgArq=document.getElementById('dlgArq');
+function arqInfo(){ const n=x=>Number(x||0).toLocaleString('pt-BR'); const iq=S.D.IQ.data, im=S.D.IQ.models;
+  return [
+    {k:'sj',t:'Venda da rede (sistema São João)',u:'números da aba Lojas e giro das lojas nas Transferências',ok:!!SJ.agg,f:SJ.fileName,at:SJ.loadedAt,d:SJ.agg?`${n(Object.keys(SJ.agg.lojas).length)} lojas · vendas de ${ymLab(SJ.agg.minYm)} a ${sjRef(SJ.agg).ate}`:''},
+    {k:'iqPPP',t:'IQVIA · R$ (PPP)',u:'PV e GD de cada loja; números da fonte IQVIA',ok:!!iq.PPP,f:iq.PPP&&iq.PPP.fileName,at:iq.PPP&&iq.PPP.loadedAt,d:iq.PPP?`${im.PPP?n(im.PPP.lojas.size)+' lojas · ':''}${n(iq.PPP.rows.length)} linhas`:''},
+    {k:'iqUN',t:'IQVIA · unidades',u:'PV e GD de cada loja; números da fonte IQVIA',ok:!!iq.UN,f:iq.UN&&iq.UN.fileName,at:iq.UN&&iq.UN.loadedAt,d:iq.UN?`${im.UN?n(im.UN.lojas.size)+' lojas · ':''}${n(iq.UN.rows.length)} linhas`:'',ref:1},
+    {k:'iqm',t:'IQVIA · mês a mês (unidades)',u:'histórico de venda de cada loja: frequência nas Transferências e última venda nas listas',ok:!!HM,f:HM&&HM.fileName,at:HM&&HM.loadedAt,d:HM?`${n(HM.lojas)} lojas · ${ymLab(HM.minYm)} a ${ymLab(HM.ref)}${HM.aberto?' + '+ymLab(HM.maxYm)+' parcial':''} · define o mês de referência (${ymLab(HM.ref)})`:''},
+    {k:'base',t:'Base de lojas da rede',u:'nome, código e endereço de cada loja',ok:!!B.rows.length,f:B.fileName,at:B.loadedAt,d:B.rows.length?`${n(B.rows.length)} lojas · ${n(baseMatchBI())} casadas com a venda`:''},
+    {k:'venc',t:'Produtos a vencer',u:'abas Vencimentos e Transferências',ok:!!V.rows.length,f:V.fileName,at:V.loadedAt,d:V.rows.length?`${n(V.rows.length)} itens`:''},
+    {k:'parado',t:'Produtos sem giro 90 dias',u:'abas Sem giro e Transferências',ok:!!V.parado.length,f:V.paradoFile,at:V.paradoAt,d:V.parado.length?`${n(V.parado.length)} itens loja × produto`:''},
+    {k:'estq',t:'Estoque por loja',u:'estoque de cada loja por produto: descontado do que o destino recebe nas Transferências',ok:!!(V.estq&&V.estq.length),f:V.estqFile,at:V.estqAt,d:V.estq&&V.estq.length?`${n(new Set(V.estq.map(x=>x.cnpj)).size)} lojas · ${n(new Set(V.estq.map(x=>x.prod)).size)} produtos · ${n(V.estq.reduce((a,x)=>a+Math.max(0,x.q),0))} un`:''},
+    {k:'cob',t:'Estoque da rede e CDs',u:'aba Estoque da rede',ok:!!V.cob.length,f:V.cobFile,at:V.cobAt,d:V.cob.length?`${n(V.cob.length)} produtos`:''}]; }
+function arqBtn(){ const a=arqInfo(); const el=document.getElementById('arqN'); if(el) el.textContent=a.filter(x=>x.ok).length;
+  const b=document.getElementById('btnArq'); if(b){ b.classList.toggle('warn',!B.rows.length&&a.some(x=>x.ok)); b.title=a.filter(x=>x.ok).map(x=>x.t+': '+x.f).join('\n')||'Nenhuma planilha carregada'; } }
+function arqRender(){ const iqOn=!!(S.D.IQ.data.PPP||S.D.IQ.data.UN);
+  document.getElementById('arqList').innerHTML=arqInfo().map(x=>`<div class="arq-it ${x.ok?'':'off'}"><span class="arq-st">${x.ok?'✓':'–'}</span>
+    <div class="arq-b"><div class="arq-t">${esc(x.t)} <span class="mini" style="font-weight:400">· ${esc(x.u)}</span></div>
+      ${x.ok?`<div class="arq-f">${esc(x.f||'(sem nome)')}</div><div class="mini">${esc(x.d)}${x.at?' · carregado em '+esc(String(x.at).replace(/:\d\d$/,'')):''}</div>`:'<div class="mini">não carregado</div>'}
+      ${x.ref&&iqOn?`<div class="arq-ref">O IQVIA não traz o mês: último mês fechado da extração <input type="month" id="arqRef" value="${esc(S.cfg.ref)}"></div>`:''}</div>
+    ${x.ok?`<button class="btn" data-arqdel="${x.k}" title="Tirar este arquivo do agente">Remover</button>`:''}</div>`).join('');
+  const r=document.getElementById('arqRef'); if(r) r.onchange=()=>{ if(!r.value) return; S.cfg={ref:r.value}; try{ localStorage.setItem('sj_cfg',JSON.stringify(S.cfg)); }catch(e){} if(S.src==='IQ') P=periodos(S.cfg.ref); V.res=null; render(); toast('Mês de referência do IQVIA: '+periodos(r.value).mes); };
+  document.querySelectorAll('[data-arqdel]').forEach(b=>b.onclick=()=>arqDel(b.dataset.arqdel)); }
+async function arqDel(k){ const x=arqInfo().find(a=>a.k===k); if(!x||!confirm(`Remover "${x.t}" (${x.f||''}) do agente?`)) return;
+  try{
+    if(k==='sj'){ SJ.agg=null; SJ.pn=null; SJ.fileName=''; SJ.loadedAt=''; S.D.SJ.data={}; S.D.SJ.models={}; await idb.set('sjagg',null); }
+    else if(k==='iqPPP'||k==='iqUN'){ const m=k.slice(2); delete S.D.IQ.data[m]; delete S.D.IQ.models[m]; await idb.set('data2',S.D.IQ.data); if(SJ.agg) rebuildSJ(); }
+    else if(k==='base'){ setBase([],''); B.fileName=''; B.loadedAt=''; await idb.set('base',null); }
+    else if(k==='venc'){ V.rows=[]; V.fileName=''; V.loadedAt=''; if(V.fonte!=='venc'&&V.parado.length) V.fonte='parado'; await idb.set('venc',null); }
+    else if(k==='parado'){ V.parado=[]; V.paradoFile=''; V.paradoAt=''; V.fonte='venc'; await idb.set('parado',null); }
+    else if(k==='iqm'){ HM=null; _hIdx=null; await idb.set('iqm',null); }
+    else if(k==='estq'){ V.estq=[]; V.estqFile=''; V.estqAt=''; await idb.set('estq',null); }
+    else if(k==='cob'){ V.cob=[]; V.cobFile=''; V.cobAt=''; await idb.set('cob',null); }
+  }catch(e){ console.warn(e); }
+  V.res=null; S.view='list'; setSrc(SJ.agg?'SJ':'IQ'); if(!S.rows.length&&S.tab==='lojas'&&!V.rows.length&&!V.parado.length&&!V.cob.length) S.tab='lojas';
+  render(); arqRender(); toast(x.t+' removido'); }
+document.getElementById('btnArq').onclick=()=>{ arqRender(); dlgArq.showModal(); recStatus(); };
+document.getElementById('arqClose').onclick=()=>dlgArq.close();
+document.getElementById('arqLoad').onclick=()=>{ dlgArq.close(); document.getElementById('file').click(); };
+dlgArq.addEventListener('click',e=>{ if(e.target===dlgArq) dlgArq.close(); });
 
 window.S=S; window.render=render;
 const setHH=()=>document.documentElement.style.setProperty('--hh',document.querySelector('.hdr').offsetHeight+'px');
@@ -1369,7 +1913,15 @@ window.addEventListener('resize',setHH); setHH();
     if(!d){ const old=await idb.get('data'); if(old&&old.rows) d={PPP:old}; }
     const vv=await idb.get('venc'); if(vv&&vv.rows){ V.rows=vv.rows; V.fileName=vv.fileName; V.loadedAt=vv.loadedAt; }
     const bb=await idb.get('base'); if(bb&&bb.rows){ setBase(bb.rows,bb.fileName); B.loadedAt=bb.loadedAt||B.loadedAt; }
-    if(d){ S.data=d; for(const m in d) if(!S.models[m]) S.models[m]=buildModel(d[m].rows); activate(S.data.PPP?'PPP':Object.keys(d)[0]); render(); runCnpj(false); } }catch(e){ console.warn('idb',e); }
+    const pp=await idb.get('parado'); if(pp&&pp.rows){ V.parado=pp.rows; V.paradoFile=pp.fileName; V.paradoAt=pp.loadedAt||''; }
+    const hm=await idb.get('iqm'); if(hm&&hm.k) HM=hm;
+    const eq=await idb.get('estq'); if(eq&&eq.rows){ V.estq=eq.rows; V.estqFile=eq.fileName; V.estqAt=eq.loadedAt||''; }
+    const cc=await idb.get('cob'); if(cc&&cc.rows){ V.cob=cc.rows; V.cobFile=cc.fileName; V.cobAt=cc.loadedAt||''; }
+    const sj=await idb.get('sjagg'); if(sj&&sj.agg){ SJ.agg=sj.agg; SJ.fileName=sj.fileName; SJ.loadedAt=sj.loadedAt; }
+    if(d){ S.D.IQ.data=d; for(const m in d) S.D.IQ.models[m]=buildModel(d[m].rows); }
+    if(SJ.agg) rebuildSJ();
+    setSrc(SJ.agg?'SJ':'IQ'); if(V.parado.length&&V.rows.length) V.fonte='ambos'; else if(V.parado.length) V.fonte='parado';
+    render(); runCnpj(false); }catch(e){ console.warn('idb',e); }
 })();
 </script>
 </body>
