@@ -1329,6 +1329,8 @@ function valX(o){ if(o.it.val) return o.it.val; if(_vMinK!==V.rows){ _vMin=new M
 const valTxt=o=>{ const v=valX(o); return v?fmtD(v):'-'; };
 const riscoX=o=>o.tipo==='parado'?'Sem giro':o.parado90?'A vencer e sem giro':'A vencer';
 const fica=o=>o.status==='org'?o.it.saldo:Math.max(0,o.it.saldo-(o._enviado||0));
+// o que o PV faz com o item que fica: acompanhar (vende sozinho), destino já abastecido (depende da regra da simulação) ou criar giro
+const acaoFica=o=>o.status==='org'?'Acompanhar':(o.lotado||o._enviado>0)?'Destino já abastecido':'Criar giro';
 const motivoX=o=>o.status==='org'?'Vende na própria loja (giro cobre o saldo)':o._enviado?'Sobra após as transferências':o.dest&&o.dest.length?'Destinos fora do filtro aplicado':o.status==='nd'?'Produto fora do BI':o.status==='esc'?'Sem loja que venda: '+ESC_LAB[escEf()]+(V.sim.km?', até '+V.sim.km+' km':''):o.lotado?'Lojas que vendem já abastecidas por outras origens':'Nenhuma loja vende com frequência';
 
 /* colunas da tabela de remanejamento (geral e por GD) */
@@ -1400,6 +1402,7 @@ function colsSem(D, comGD){
       {h:'Fica na loja',fmt:XF.un,b:1,v:o=>fica(o)},
       {h:'Venda/mês na loja',fmt:XF.un,v:o=>o.giroO||null},
       {h:D.semPreco?'Valor a custo':'Valor',fmt:XF.rs,b:1,v:o=>Math.round(fica(o)*val(o)*100)/100},
+      {h:'O que fazer',b:1,v:o=>acaoFica(o),cor:o=>acaoFica(o)==='Criar giro'?XC.neg:null},
       {h:'Por que não sai',w:48,wrap:1,v:o=>motivoX(o)}]},
     {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'PV',w:30,wrap:1,v:o=>pvN(o._ro)}].concat(comGD?[{h:'GD',w:26,wrap:1,v:o=>gdN(o._ro)}]:[])},
     {t:'ENDEREÇO',bg:XC.prd,tc:XC.mut,cols:[{h:'Endereço',v:o=>endO(o)}]}];
@@ -1492,14 +1495,10 @@ function abasArquivo(wb, SC, gk, ctx){
       else n+=abaF(ABA_ST[k],itens.filter(o=>o.status===k),ABA_ST[k].toLowerCase()); }
   } else {
     n+=abaR('Remanejamento',rows,'remanejamento sugerido');
-    // o que fica na loja, separado pelo que o PV precisa fazer
-    const fic=itens.filter(o=>fica(o)>0);
-    const abast=o=>o.status!=='org'&&(o.lotado||(o._enviado>0));
-    n+=abaF('Criar giro na loja',fic.filter(o=>o.status!=='org'&&!abast(o)),'nenhuma loja da rede vende com frequência: criar giro na própria loja');
-    n+=abaF('Destino já abastecido',fic.filter(abast),'há lojas que vendem, mas já recebem este produto de outras origens');
-    n+=abaF('Vende na própria loja',fic.filter(o=>o.status==='org'),'a venda da loja cobre o saldo até a validade: acompanhar'); }
+    n+=abaF('Fica na loja',itens.filter(o=>fica(o)>0),'itens que ficam na loja'); }
   return n; }
-const ordFica=(D,arr)=>[...arr].sort((a,b)=>D.oNome(a).localeCompare(D.oNome(b),'pt-BR')||String(a.it.val).localeCompare(String(b.it.val)));
+const ORD_AC={'Criar giro':0,'Destino já abastecido':1,'Acompanhar':2};
+const ordFica=(D,arr)=>[...arr].sort((a,b)=>(ORD_AC[acaoFica(a)]-ORD_AC[acaoFica(b)])||D.oNome(a).localeCompare(D.oNome(b),'pt-BR')||String(a.it.val).localeCompare(String(b.it.val)));
 // janela para escolher as distritais na exportação por setor. opts: [[gd, rótulo, nº de setores]]. Devolve Set ou null (cancelado)
 function pickGD(opts){ return new Promise(res=>{ const d=document.getElementById('dlgGd'); let sel;
   try{ sel=new Set(JSON.parse(localStorage.getItem('sj_gdsel')||'[]')); }catch(e){ sel=new Set(); }
@@ -1671,7 +1670,7 @@ function bindLista(kind){ const st=L[kind]; const $=s=>document.querySelector(s)
 /* exportação das listas: aba Itens (uma linha por loja × produto) + aba Por loja */
 function colsLista(kind){ const isV=kind==='venc'; const vc=o=>o.dias!=null&&o.dias<=45?XC.neg:null;
   const g=[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:o=>+o.lj.cod||o.lj.cod||''},{h:'Loja',b:1,v:o=>o.lj.nome},{h:'Cidade/UF',v:o=>cidUF(o.lj.cidade,o.lj.uf)}]},
-    {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'Linha',v:o=>o.r.ln==='INFINITY'?'INF':'PRM'},{h:'PV',v:o=>o.r.pv+(o.r.est?' (estimado)':'')},{h:'GD',v:o=>o.r.gd}]},
+    {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'Linha',v:o=>o.r.ln==='INFINITY'?'INF':'PRM'},{h:'PV',v:o=>o.r.pv+(o.r.est?' (estimado)':'')}].concat(isV?[{h:'GD',v:o=>o.r.gd}]:[])},
     {t:'PRODUTO',bg:XC.prd,tc:XC.prdT,cols:[{h:'Produto',b:1,v:o=>o.prod}].concat(isV?[{h:'Validade',v:o=>fmtD(o.it.val),cor:vc},{h:'Vence em',fmt:XF.dias,v:o=>o.dias,cor:vc}]:[{h:'Validade mais próxima',v:o=>o.vencAny?fmtD(o.vencAny.val):''},{h:'Vence em',fmt:XF.dias,v:o=>o.vencAny?o.vencAny.d:null,cor:o=>o.venc?XC.neg:null}])},
     {t:isV?'SALDO':'ESTOQUE PARADO',bg:XC.qtd,tc:XC.qtdT,cols:[{h:isV?'Saldo':'Estoque',fmt:XF.un,b:1,v:o=>o.saldo},{h:'Custo',fmt:XF.rs,b:1,v:o=>Math.round(o.custo*100)/100}]},
     {t:'VENDA NESTA LOJA',bg:XC.dst,tc:XC.dstT,cols:[{h:'Última venda',v:o=>o.uv?(o.uv.nunca?'nunca':ymLab(o.uv.ym)):''},{h:'Meses sem venda',fmt:'0',v:o=>o.uv&&!o.uv.nunca?o.uv.semMeses:null,cor:o=>o.uv&&(o.uv.nunca||o.uv.semMeses>=6)?XC.neg:null},{h:'Últimos 3 meses',fmt:XF.un,v:o=>o.uv?Math.round(o.uv.u3):null},{h:'Últimos 12 meses',fmt:XF.un,v:o=>o.uv?Math.round(o.uv.u12):null}].concat(isV?[{h:'Venda/mês',fmt:XF.un,v:o=>Math.round((o.giro||0)*10)/10}]:[])},
@@ -1682,7 +1681,7 @@ function abasLista(wb, kind, list, titulo_){ const isV=kind==='venc'; const cg=c
   xSheet(wb,isV?'A vencer':'Sem giro',cg,ord,{fixas:3,bloco:o=>o.lj.cn||o.lj.nome,grupo:o=>o.lj.cn||o.lj.nome,total:somaCols([isV?'Saldo':'Estoque']),topo:[{t:titulo_,f:{bold:true,size:12},h:20}]});
   const porL=new Map(); for(const o of ord){ const k=o.lj.cn||o.lj.nome; const e=porL.get(k)||{lj:o.lj,pv:new Set(),gd:new Set(),n:0,un:0,custo:0,crit:0}; e.n++; e.un+=o.saldo; e.custo+=o.custo; if(o.r.pv) e.pv.add(o.r.pv); if(o.r.gd) e.gd.add(o.r.gd); if(o.st==='sem'||o.st==='nunca'||o.st==='venc') e.crit++; porL.set(k,e); }
   const lr=[...porL.values()].sort((a,b)=>b.custo-a.custo);
-  xSheet(wb,'Por loja',[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:e=>+e.lj.cod||e.lj.cod||''},{h:'Loja',b:1,v:e=>e.lj.nome},{h:'Cidade/UF',v:e=>cidUF(e.lj.cidade,e.lj.uf)},{h:'PV',v:e=>[...e.pv].join(' / ')},{h:'GD',v:e=>[...e.gd].join(' / ')}]},
+  xSheet(wb,'Por loja',[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:e=>+e.lj.cod||e.lj.cod||''},{h:'Loja',b:1,v:e=>e.lj.nome},{h:'Cidade/UF',v:e=>cidUF(e.lj.cidade,e.lj.uf)},{h:'PV',v:e=>[...e.pv].join(' / ')}].concat(isV?[{h:'GD',v:e=>[...e.gd].join(' / ')}]:[])},
     {t:isV?'A VENCER':'PARADO',bg:XC.qtd,tc:XC.qtdT,cols:[{h:'Itens',fmt:'0',v:e=>e.n},{h:'Unidades',fmt:XF.un,v:e=>e.un},{h:'Custo',fmt:XF.rs,b:1,v:e=>Math.round(e.custo*100)/100},{h:isV?'Loja não vende':'Nunca vendeu / vence',fmt:'0',v:e=>e.crit,cor:e=>e.crit?XC.neg:null}]}],lr,{fixas:2,total:somaCols(['Itens','Unidades']),topo:[{t:titulo_+' · resumo por loja',f:{bold:true,size:12},h:20}]}); }
 async function exportLista(kind, modo){ const isV=kind==='venc'; const btn=document.getElementById(modo==='gd'?'lexpGd':modo==='pv'?'lexpPv':'lexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
   try{ const ExcelJS=await loadExcelJS(); const list=listaFiltrada(kind,listaItens(kind)); if(!list.length){ toast('Nenhum item com os filtros atuais'); return; }
