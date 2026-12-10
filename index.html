@@ -1821,10 +1821,10 @@ function excItens(){ if(!V.estq||!V.estq.length) return null; const sig=[V.estq,
   const out=[];
   for(const r of V.estq){ if(!(r.q>=X.minUn)) continue;
     const uv=ultVenda(r.cnpj,r.prod); const ok=uv&&!uv.semProd;
-    const avg=ok?uv.u3/3:(r.g30||0); const cob=avg>0?r.q/avg:Infinity; if(!(cob>X.meses)) continue;
+    const a3=ok?uv.u3/3:0, a12=ok?uv.u12/12:0; const avg=ok?(a3>0?a3:a12):(r.g30||0); const base=!ok?'giro 30':a3>0?'3 m':a12>0?'12 m':''; const cob=avg>0?r.q/avg:Infinity; if(!(cob>X.meses)) continue;
     const exc=avg>0?Math.ceil(r.q-avg*X.meses):r.q; const cu=r.q>0&&r.ct?r.ct/r.q:0; const k=r.cnpj+'|'+nTxt(r.prod);
-    out.push({i:out.length,cn:r.cnpj,prod:r.prod,marca:mkProd(r.prod),q:r.q,g30:r.g30||0,avg,cob,exc,custo:r.ct||0,excR:exc*cu,uv,fonte:ok?'venda':'giro 30',
-      lj:lojaDe({cnpj:r.cnpj,loja:r.loja||'',fil:r.id||'',uf:/^[A-Z]{2}$/.test(r.uf||'')?r.uf:'',prod:r.prod}),r:respLoja(r.cnpj,r.prod),par:parSet.has(k),venc:vencM.get(k)||0,sem3:avg===0}); }
+    out.push({i:out.length,cn:r.cnpj,prod:r.prod,marca:mkProd(r.prod),q:r.q,g30:r.g30||0,avg,cob,exc,custo:r.ct||0,excR:exc*cu,uv,fonte:ok?'venda':'giro 30',base,
+      lj:lojaDe({cnpj:r.cnpj,loja:r.loja||'',fil:r.id||'',uf:/^[A-Z]{2}$/.test(r.uf||'')?r.uf:'',prod:r.prod}),r:respLoja(r.cnpj,r.prod),par:parSet.has(k),venc:vencM.get(k)||0,sem3:ok?uv.u3===0:avg===0,sem12:avg===0}); }
   _xiK=sig; _xi=out; return out; }
 function excFiltra(all,semSit){ const q=nTxt(X.q); return all.filter(o=>{ if(G.uf.size&&!G.uf.has(o.lj.uf)) return false; if(G.gd.size&&!G.gd.has(o.r.gdc)) return false; if(G.pv.size&&!G.pv.has(o.r.pvc)) return false; if(G.marca.size&&!G.marca.has(o.marca)) return false;
   if(!semSit){ if(X.sit==='sem3'&&!o.sem3) return false; if(X.sit==='pouco'&&o.sem3) return false; if(X.sit==='fora'&&(o.par||o.venc)) return false; }
@@ -1840,14 +1840,14 @@ function renderExc(){
   const ctl=`<div class="bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px">
     <b style="font-size:13px">Estoque acima de</b>${seg('xmes',[[2,'2'],[3,'3'],[4,'4'],[6,'6']],X.meses)}<span class="mini">meses da venda da loja</span>
     <b style="font-size:13px;margin-left:10px">com pelo menos</b>${seg('xmin',[[3,'3 un'],[5,'5 un'],[10,'10 un'],[20,'20 un']],X.minUn)}
-    <span class="mini" style="margin-left:auto">venda/mês: ${fonte}${SJ.agg?' · média dos 3 meses fechados até '+ymLab(sjRef(SJ.agg).ref):HM?' até '+ymLab(HM.ref):''}</span></div>`;
+    <span class="mini" style="margin-left:auto">venda/mês: ${fonte}${SJ.agg?' · média dos 3 meses fechados até '+ymLab(sjRef(SJ.agg).ref)+' (se zero, média de 12 meses)':HM?' até '+ymLab(HM.ref):''}</span></div>`;
   const velho=!V.estqCD?`<div class="hint" style="background:#fdefd3;border-color:#f0c070"><b>Carregue de novo o Detalhes do estoque</b> para ter o custo de cada item (a versão salva foi lida antes desta atualização).</div>`:'';
   const kl=excFiltra(all,true); const smk=f=>kl.reduce((s_,o)=>s_+f(o),0); const nLk=new Set(kl.map(o=>o.cn)).size;
   const xOn=k=>k==='excR'?(X.sort==='excR'&&X.sit==='todos'?'':''):X.sit===k?' on':'';
   const kp=`<div class="kpis">
     <div class="kpi${xOn('todos')}" data-xgo="todos" title="clique para ver todos os itens"><div class="l">Itens com estoque alto</div><div class="v">${kl.length.toLocaleString('pt-BR')} un</div><div class="d">loja × produto em ${nLk.toLocaleString('pt-BR')} lojas · ${fmtUn(smk(o=>o.q))} em estoque</div></div>
     <div class="kpi${xOn('excR')}" data-xgo="excR" title="clique para ordenar pelo valor do excesso"><div class="l">Excesso a custo</div><div class="v neg">${fmtRk(smk(o=>o.excR),'PPP')}</div><div class="d">${fmtUn(smk(o=>o.exc))} acima de ${X.meses} meses de venda</div></div>
-    <div class="kpi${xOn('sem3')}" data-xgo="sem3" title="clique para ver só estes itens"><div class="l">Sem venda nos últimos 3 meses</div><div class="v neg">${kl.filter(o=>o.sem3).length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(smk(o=>o.sem3?o.excR:0),'PPP')} · todo o estoque é excesso</div></div>
+    <div class="kpi${xOn('sem3')}" data-xgo="sem3" title="clique para ver só estes itens"><div class="l">Sem venda nos últimos 3 meses</div><div class="v neg">${kl.filter(o=>o.sem3).length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(smk(o=>o.sem3?o.excR:0),'PPP')} · ${kl.filter(o=>o.sem12).length.toLocaleString('pt-BR')} sem venda em 12 meses</div></div>
     <div class="kpi${xOn('fora')}" data-xgo="fora" title="clique para ver só estes itens"><div class="l">Fora das listas do portal</div><div class="v">${kl.filter(o=>!o.par&&!o.venc).length.toLocaleString('pt-BR')} un</div><div class="d">${fmtRk(smk(o=>!o.par&&!o.venc?o.excR:0),'PPP')} · não aparecem em Sem giro nem em Vencimentos</div></div>
   </div>`;
   const rk=`<span class="mini" style="margin-left:6px">Ranking por</span><div class="seg">${[['q','Unidades'],['custo','Valor em estoque'],['excR','Valor do excesso']].map(([k,l])=>`<button class="${X.sort===k?'on':''}" data-xrank="${k}">${l}</button>`).join('')}</div>`;
@@ -1862,11 +1862,11 @@ function renderExc(){
     <td class="r"><b>${fmtUn(o.q)}</b></td>
     <td class="r"><b>${o.custo?fmtR(o.custo,'PPP'):'–'}</b>${o.custo&&o.q?`<span class="sub">${fmtR(o.custo/o.q,'PPP')}/un</span>`:''}</td>
     <td style="white-space:nowrap">${ultHtml(o.uv)}<div style="margin-top:4px">${histChips(o.uv)}</div></td>
-    <td class="r">${o.avg?o.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})+' un':'<span class="neg">0 un</span>'}<span class="sub">giro 30: ${Math.round(o.g30)} un</span></td>
+    <td class="r">${o.avg?o.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})+' un':'<span class="neg">0 un</span>'}<span class="sub">${o.base==='12 m'?'base 12 meses · ':''}giro 30: ${Math.round(o.g30)} un</span></td>
     <td class="r neg"><b>${o.cob===Infinity?'sem venda':fmtMeses(o.cob)}</b></td>
     <td class="r"><b class="neg">${fmtUn(o.exc)}</b>${o.excR?`<span class="sub">${fmtR(o.excR,'PPP')}</span>`:''}</td></tr>`).join('');
   return `${ctl}${velho}${kp}${bar}<div class="card tbl lst"><table>
-    <thead><tr>${th('loja','Loja')}${th('pv','PV · GD')}${th('prod','Produto')}${th('q','Estoque',1)}${th('custo','Valor',1,'valor do estoque a custo')}${th('ult','Última venda · 6 meses (un)')}${th('avg','Venda/mês',1,'média dos últimos 3 meses fechados')}${th('cob','Cobertura',1,'estoque ÷ venda por mês')}${th('excR','Excesso',1,'estoque − '+X.meses+' meses de venda; valor a custo')}</tr></thead>
+    <thead><tr>${th('loja','Loja')}${th('pv','PV · GD')}${th('prod','Produto')}${th('q','Estoque',1)}${th('custo','Valor',1,'valor do estoque a custo')}${th('ult','Última venda · 6 meses (un)')}${th('avg','Venda/mês',1,'média dos últimos 3 meses fechados; se zero, média dos últimos 12 meses')}${th('cob','Cobertura',1,'estoque ÷ venda por mês')}${th('excR','Excesso',1,'estoque − '+X.meses+' meses de venda; valor a custo')}</tr></thead>
     <tbody>${rows||`<tr><td colspan="9" class="mini" style="padding:14px">Nenhum item com estoque acima de ${X.meses} meses de venda com os filtros atuais.</td></tr>`}</tbody></table>
     ${list.length>X.lim?`<div style="text-align:center;padding:10px"><button class="btn" id="xmais">Mostrar mais ${Math.min(300,list.length-X.lim)} de ${(list.length-X.lim).toLocaleString('pt-BR')} restantes</button></div>`:''}
     <div class="foot">${list.length.toLocaleString('pt-BR')} itens · ${esc(V.estqFile)} · excesso = estoque − ${X.meses} meses da venda média da loja · clique no item para ver em <b>Onde vende</b> as lojas que podem receber</div></div>`; }
@@ -1886,7 +1886,7 @@ function abasExc(wb,list,titulo_){ const ord=[...list].sort((a,b)=>a.lj.nome.loc
     {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'Linha',v:o=>o.r.ln==='INFINITY'?'INF':'PRM'},{h:'PV',v:o=>o.r.pv+(o.r.est?' (estimado)':'')},{h:'GD',v:o=>o.r.gd}]},
     {t:'PRODUTO',bg:XC.prd,tc:XC.prdT,cols:[{h:'Produto',b:1,v:o=>o.prod},{h:'Alerta',v:o=>[o.par?'sem giro 90 dias':o.sem3?'sem venda em 3 meses':'',o.venc?Math.round(o.venc)+' un a vencer':''].filter(Boolean).join(' · ')||'—',cor:o=>o.sem3||o.par||o.venc?XC.neg:null}]},
     {t:'ESTOQUE',bg:XC.qtd,tc:XC.qtdT,cols:[{h:'Estoque',fmt:XF.un,b:1,v:o=>o.q},{h:'Custo',fmt:XF.rs,v:o=>Math.round(o.custo*100)/100}]},
-    {t:'VENDA NA LOJA',bg:XC.dst,tc:XC.dstT,cols:[{h:'Última venda',v:o=>o.uv&&!o.uv.semProd?(o.uv.nunca?'nunca':ymLab(o.uv.ym)):''},{h:'Venda/mês (3 meses)',fmt:XF.un1,v:o=>Math.round(o.avg*10)/10},{h:'Giro 30',fmt:XF.un,v:o=>o.g30},{h:'Cobertura (meses)',fmt:'0.0',v:o=>o.cob===Infinity?null:Math.round(o.cob*10)/10,cor:()=>XC.neg}]},
+    {t:'VENDA NA LOJA',bg:XC.dst,tc:XC.dstT,cols:[{h:'Última venda',v:o=>o.uv&&!o.uv.semProd?(o.uv.nunca?'nunca':ymLab(o.uv.ym)):''},{h:'Venda/mês',fmt:XF.un1,v:o=>Math.round(o.avg*10)/10},{h:'Base da média',v:o=>o.base==='12 m'?'12 meses':o.base==='3 m'?'3 meses':o.base||'—'},{h:'Giro 30',fmt:XF.un,v:o=>o.g30},{h:'Cobertura (meses)',fmt:'0.0',v:o=>o.cob===Infinity?null:Math.round(o.cob*10)/10,cor:()=>XC.neg}]},
     {t:'EXCESSO',bg:XC.ctl,tc:XC.ctlT,cols:[{h:'Excesso',fmt:XF.un,b:1,v:o=>o.exc,cor:()=>XC.neg},{h:'Excesso a custo',fmt:XF.rs,b:1,v:o=>Math.round(o.excR*100)/100}]}];
   xSheet(wb,'Estoque alto',g,ord,{fixas:3,bloco:o=>o.cn,grupo:o=>o.cn,total:somaCols(['Estoque','Custo','Excesso']),topo:[{t:titulo_,f:{bold:true,size:12},h:20}]}); }
 async function exportExc(modo){ const btn=document.getElementById(modo==='gd'?'xexpGd':modo==='pv'?'xexpPv':'xexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
