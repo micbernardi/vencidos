@@ -49,6 +49,14 @@ button{font:inherit;cursor:pointer}
 .arq-ref{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut)}
 .arq-ref input{border:1px solid var(--line);border-radius:6px;padding:3px 7px;font:inherit;font-size:12.5px}
 .arq-it .btn{padding:4px 10px;font-size:12px;flex-shrink:0}
+.arq-dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:3px;font-size:12px;color:var(--ink2)}
+.arq-dt b{font-weight:600}
+.arq-age{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11.5px;font-weight:600}
+.arq-age.ok{background:var(--pos-soft);color:var(--pos)}
+.arq-age.at{background:#FCEFD9;color:#9A5B00}
+.arq-age.vel{background:var(--neg-soft);color:var(--neg)}
+.arq-age.nd{background:var(--soft);color:var(--mut)}
+.arq-ult{margin:0 0 8px;padding:8px 12px;border-radius:8px;background:var(--soft);font-size:12.5px;line-height:1.5}
 .sp{flex:1}
 .btn{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:7px 12px;color:var(--txt);font-size:13px}
 .btn:hover{background:var(--soft)}
@@ -249,6 +257,7 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:6px;padding:7
 <dialog id="dlgArq">
   <div class="arq-h"><b>Arquivos carregados</b><span class="sp"></span><button class="btn" id="arqDelAll" title="Tirar todas as planilhas do agente">Remover todas</button><button class="btn pri" id="arqLoad">Carregar planilhas</button><button class="btn" id="arqClose">Fechar</button></div>
   <div class="mini" style="margin-bottom:8px">O agente reconhece cada planilha sozinho. Carregar de novo uma planilha do mesmo tipo substitui a anterior. Tudo fica salvo neste navegador.</div>
+  <div id="arqUlt"></div>
   <div id="arqList"></div>
   <div id="arqRec"></div>
 </dialog>
@@ -324,15 +333,41 @@ const idb = {
   async get(k){ const d=await this.db(); return new Promise((res,rej)=>{ const t=d.transaction('kv').objectStore('kv').get(k); t.onsuccess=()=>res(t.result); t.onerror=()=>rej(t.error); }); }
 };
 
+/* ========= datas de cada arquivo (data do arquivo + quando foi carregado) ========= */
+// FA[slot] = {arq: data do arquivo (ms), carr: quando foi carregado no agente (ms), nome}
+let FA={}; try{ FA=JSON.parse(localStorage.getItem('sj_arqdt')||'{}')||{}; }catch(e){ FA={}; }
+const salvaFA=()=>{ try{ localStorage.setItem('sj_arqdt',JSON.stringify(FA)); }catch(e){} };
+const SLOT={SJ:'sj',PARADO:'parado',ESTQ:'estq',IQM:'iqm',COB:'cob',BASE:'base',VENC:'venc',PPP:'iqPPP',UN:'iqUN'};
+// dias para considerar o arquivo em dia / atrasado (acima do dobro: desatualizado)
+const FA_LIM={sj:7,venc:7,parado:7,estq:7,cob:7,base:180,iqm:35,iqPPP:35,iqUN:35};
+// data do arquivo: a data gravada dentro do Excel (sobrevive a e-mail/WhatsApp); se não houver, a data do arquivo no computador
+function dataArq(f,props){ const d=props&&(props.ModifiedDate||props.CreatedDate); const t=d?new Date(d).getTime():NaN; return isFinite(t)&&t>0?t:(f.lastModified||Date.now()); }
+const fDt=t=>{ const d=new Date(t); return d.toLocaleDateString('pt-BR')+' '+d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}); };
+const fDia=t=>new Date(t).toLocaleDateString('pt-BR');
+function diasDesde(t){ const a=new Date(t), b=new Date(); a.setHours(0,0,0,0); b.setHours(0,0,0,0); return Math.round((b-a)/864e5); }
+const idadeTxt=d=>d<=0?'hoje':d===1?'ontem':`há ${d} dias`;
+function idade(k){ const x=FA[k]; if(!x||!x.arq) return {cls:'nd',txt:'data do arquivo desconhecida'};
+  const d=diasDesde(x.arq), lim=FA_LIM[k]||30;
+  return {d, cls:d<=lim?'ok':d<=2*lim?'at':'vel', txt:(d<=lim?'em dia · ':d<=2*lim?'atenção · ':'desatualizado · ')+(d<=0?'de hoje':d===1?'de ontem':'tem '+d+' dias')}; }
+// carregar um arquivo mais antigo que o atual? pergunta antes de substituir
+function aceitaData(k,f,t){ const x=FA[k]; if(!x||!x.arq||t>=x.arq-60000) return true;
+  return confirm(`Atenção: "${f.name}" é de ${fDt(t)}, mais antigo que o arquivo já carregado (${x.nome||''}, de ${fDt(x.arq)}).\n\nSubstituir mesmo assim pelo mais antigo?`); }
+
 /* ========= leitura do BI ========= */
 document.getElementById('file').addEventListener('change', async e => {
   const files=[...e.target.files]; e.target.value=''; if(!files.length) return;
   toast('Lendo '+files.length+' arquivo(s)…');
   const got={};
   let sjNovo=false, iqmNovo=false, hmNovo=false;
-  for(const f of files){ try{ let r;
+  const vistos=new Set();
+  for(const f of files){ try{ let r; parseFile.props=null;
       if(f.size>15e6 && /\.xlsx$/i.test(f.name)){ try{ r={metric:'SJ',agg:await lerVendaSJ(f)}; }catch(e1){ if(e1.message!=='NAO_SJ') throw e1; toast('Lendo '+f.name+'…'); r=await parseFile(f); } }
       else r=await parseFile(f);
+      const kS=SLOT[r.metric], tA=dataArq(f,parseFile.props);
+      if(kS){ if(vistos.has(kS)){ const x=FA[kS]; x.arq=Math.max(x.arq,tA); x.nome+=', '+f.name; }
+        else { if(!aceitaData(kS,f,tA)){ toast('Mantido o arquivo que já estava: '+(FA[kS].nome||'')); continue; }
+          vistos.add(kS); FA[kS]={arq:tA,carr:Date.now(),nome:f.name}; }
+        salvaFA(); }
       if(r.metric==='SJ'){ SJ.agg=r.agg; SJ.pn=null; SJ.fileName=f.name; SJ.loadedAt=new Date().toLocaleString('pt-BR'); sjNovo=true; try{ await idb.set('sjagg',{agg:SJ.agg,fileName:SJ.fileName,loadedAt:SJ.loadedAt}); }catch(e2){ console.warn(e2); }
         const rf=sjRef(SJ.agg); toast(`Venda da rede: ${Object.keys(SJ.agg.lojas).length} lojas · ${MES[SJ.agg.minYm%12]}/${String(Math.floor(SJ.agg.minYm/12)).slice(2)} a ${rf.ate}`); continue; }
       if(r.metric==='PARADO'){ V.parado=r.rows; V.paradoFile=f.name; V.paradoAt=new Date().toLocaleString('pt-BR'); V.res=null; if(V.fonte==='venc') V.fonte='ambos'; S.tab='parado'; try{ await idb.set('parado',{rows:V.parado,fileName:f.name,loadedAt:V.paradoAt}); }catch(e2){} toast(`Estoque sem giro 90 dias: ${r.rows.length.toLocaleString('pt-BR')} itens em loja`); continue; }
@@ -361,7 +396,7 @@ function parseFile(file){
   return new Promise((res,rej)=>{
     const rd=new FileReader();
     rd.onload=()=>{ try{
-      const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:false});
+      const wb=XLSX.read(new Uint8Array(rd.result),{type:'array',cellDates:false}); parseFile.props=wb.Props||null;
       const isVencH=r=>{ if(!r) return false; const h=r.map(x=>String(x??'').trim());
         return (h.includes('Data Vencimento')||h.includes('Mês Ano')||h.includes('Mes Ano')) && (h.includes('Nome Loja')||h.includes('Filial')) && h.some(x=>/^(Saldo|Qtde\.? Saldo)/i.test(x)); };
       const hTxt=r=>r?r.map(x=>String(x??'').trim()):[];
@@ -2153,11 +2188,30 @@ function arqInfo(){ const n=x=>Number(x||0).toLocaleString('pt-BR'); const iq=S.
     {k:'estq',t:'Estoque por loja',u:'estoque de cada loja por produto: descontado do que o destino recebe nas Transferências',ok:!!(V.estq&&V.estq.length),f:V.estqFile,at:V.estqAt,d:V.estq&&V.estq.length?`${n(new Set(V.estq.map(x=>x.cnpj)).size)} lojas · ${n(new Set(V.estq.map(x=>x.prod)).size)} produtos · ${n(V.estq.reduce((a,x)=>a+Math.max(0,x.q),0))} un`:''},
     {k:'cob',t:'Estoque da rede e CDs',u:'aba Estoque da rede',ok:!!V.cob.length,f:V.cobFile,at:V.cobAt,d:V.cob.length?`${n(V.cob.length)} produtos`:''}]; }
 function arqBtn(){ const a=arqInfo(); const el=document.getElementById('arqN'); if(el) el.textContent=a.filter(x=>x.ok).length;
-  const b=document.getElementById('btnArq'); if(b){ b.classList.toggle('warn',!B.rows.length&&!SJ.agg&&a.some(x=>x.ok)); b.title=a.filter(x=>x.ok).map(x=>x.t+': '+x.f).join('\n')||'Nenhuma planilha carregada'; } }
-function arqRender(){ const iqOn=!!(S.D.IQ.data.PPP||S.D.IQ.data.UN);
+  const b=document.getElementById('btnArq'); if(b){ const vel=a.filter(x=>x.ok&&idade(x.k).cls==='vel');
+    b.classList.toggle('warn',(!B.rows.length&&!SJ.agg&&a.some(x=>x.ok))||vel.length>0);
+    b.title=(vel.length?'Desatualizado: '+vel.map(x=>x.t).join(', ')+'\n\n':'')+(a.filter(x=>x.ok).map(x=>{ const fa=FA[x.k]; return x.t+': '+x.f+(fa&&fa.arq?' (arquivo de '+fDia(fa.arq)+')':''); }).join('\n')||'Nenhuma planilha carregada'); } }
+// "10/12/2026, 12:57:03" -> ms (para arquivos carregados antes de existir o registro de datas)
+function ptTs(s){ const m=String(s||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\D+(\d{1,2}):(\d{2})/); return m?new Date(+m[3],m[2]-1,+m[1],+m[4],+m[5]).getTime():0; }
+function carrTs(x){ return (FA[x.k]&&FA[x.k].carr)||ptTs(x.at); }
+function arqDtHtml(x){ const fa=FA[x.k], c=carrTs(x), a=idade(x.k);
+  const arq=fa&&fa.arq?`Arquivo de <b>${fDt(fa.arq)}</b>`:'';
+  const car=c?`carregado em <b>${fDt(c)}</b>`:'';
+  const tip=a.cls==='nd'?'Carregado antes do registro de datas: carregue de novo para o agente guardar a data do arquivo':`Em dia até ${FA_LIM[x.k]} dias; atenção até ${2*FA_LIM[x.k]} dias; depois, desatualizado`;
+  return `<div class="arq-dt"><span>${[arq,car].filter(Boolean).join(' · ')}</span><span class="arq-age ${a.cls}" title="${esc(tip)}">${esc(a.cls==='nd'?'data do arquivo não registrada':a.txt)}</span></div>`; }
+function arqUlt(){ const el=document.getElementById('arqUlt'); if(!el) return; const ok=arqInfo().filter(x=>x.ok);
+  if(!ok.length){ el.innerHTML=''; return; }
+  const u=ok.reduce((a,x)=>carrTs(x)>carrTs(a)?x:a,ok[0]); const tu=carrTs(u);
+  const vel=ok.filter(x=>idade(x.k).cls==='vel'), at=ok.filter(x=>idade(x.k).cls==='at');
+  const old=ok.filter(x=>FA[x.k]&&FA[x.k].arq).reduce((a,x)=>!a||FA[x.k].arq<FA[a.k].arq?x:a,null);
+  el.innerHTML=`<div class="arq-ult">Último carregamento: <b>${tu?fDt(tu)+' ('+idadeTxt(diasDesde(tu))+')':'—'}</b> · ${esc(u.t)}`
+    +(old?`<br>Arquivo mais antigo em uso: <b>${esc(old.t)}</b>, de ${fDia(FA[old.k].arq)} (${idadeTxt(diasDesde(FA[old.k].arq))})`:'')
+    +(vel.length?`<br><b class="neg">Desatualizado:</b> ${vel.map(x=>esc(x.t)).join(', ')}`:'')
+    +(at.length?`<br><b style="color:#9A5B00">Atenção:</b> ${at.map(x=>esc(x.t)).join(', ')}`:'')+`</div>`; }
+function arqRender(){ const iqOn=!!(S.D.IQ.data.PPP||S.D.IQ.data.UN); arqUlt();
   document.getElementById('arqList').innerHTML=arqInfo().map(x=>`<div class="arq-it ${x.ok||x.alt?'':'off'}"><span class="arq-st"${!x.ok&&x.alt?' style="background:var(--acc-soft);color:var(--acc)" title="não é necessário: os dados já vêm de outra planilha"':''}>${x.ok||x.alt?'✓':'–'}</span>
     <div class="arq-b"><div class="arq-t">${esc(x.t)} <span class="mini" style="font-weight:400">· ${esc(x.u)}</span></div>
-      ${x.ok?`<div class="arq-f">${esc(x.f||'(sem nome)')}</div><div class="mini">${esc(x.d)}${x.at?' · carregado em '+esc(String(x.at).replace(/:\d\d$/,'')):''}</div>`:x.alt?`<div class="mini"><b style="color:var(--acc)">não precisa carregar</b> · ${esc(x.alt)}</div>`:'<div class="mini">não carregado</div>'}
+      ${x.ok?`<div class="arq-f">${esc(x.f||'(sem nome)')}</div><div class="mini">${esc(x.d)}</div>${arqDtHtml(x)}`:x.alt?`<div class="mini"><b style="color:var(--acc)">não precisa carregar</b> · ${esc(x.alt)}</div>`:'<div class="mini">não carregado</div>'}
       ${x.ref&&iqOn?`<div class="arq-ref">O IQVIA não traz o mês: último mês fechado da extração <input type="month" id="arqRef" value="${esc(S.cfg.ref)}"></div>`:''}</div>
     ${x.ok?`<button class="btn" data-arqdel="${x.k}" title="Tirar este arquivo do agente">Remover</button>`:''}</div>`).join('');
   const r=document.getElementById('arqRef'); if(r) r.onchange=()=>{ if(!r.value) return; S.cfg={ref:r.value}; try{ localStorage.setItem('sj_cfg',JSON.stringify(S.cfg)); }catch(e){} if(S.src==='IQ') P=periodos(S.cfg.ref); V.res=null; render(); toast('Mês de referência do IQVIA: '+periodos(r.value).mes); };
@@ -2173,6 +2227,7 @@ async function arqDel(k,todas){ const x=arqInfo().find(a=>a.k===k); if(!x||(!tod
     else if(k==='estq'){ V.estq=[]; V.estqCD=[]; V.estqFile=''; V.estqAt=''; await idb.set('estq',null); }
     else if(k==='cob'){ V.cob=[]; V.cobFile=''; V.cobAt=''; await idb.set('cob',null); }
   }catch(e){ console.warn(e); }
+  delete FA[k]; salvaFA();
   V.res=null; S.view='list'; setSrc(SJ.agg?'SJ':'IQ'); if(!S.rows.length&&S.tab==='lojas'&&!V.rows.length&&!V.parado.length&&!V.cob.length) S.tab='lojas';
   if(todas) return; render(); arqRender(); toast(x.t+' removido'); }
 async function arqDelAll(){ const ok=arqInfo().filter(a=>a.ok); if(!ok.length){ toast('Nenhuma planilha carregada'); return; }
