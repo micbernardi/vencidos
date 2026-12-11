@@ -49,6 +49,26 @@ button{font:inherit;cursor:pointer}
 .arq-ref{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:12px;color:var(--mut)}
 .arq-ref input{border:1px solid var(--line);border-radius:6px;padding:3px 7px;font:inherit;font-size:12.5px}
 .arq-it .btn{padding:4px 10px;font-size:12px;flex-shrink:0}
+.wpop{position:fixed;inset:0;z-index:50;background:rgba(14,34,52,.45);display:flex;align-items:flex-start;justify-content:center;padding:2.5vh 2vw}
+.wpop[hidden]{display:none}
+.wpop-in{background:var(--bg);border-radius:12px;box-shadow:0 18px 50px rgba(14,34,52,.35);width:min(1500px,100%);height:95vh;display:flex;flex-direction:column;overflow:hidden}
+.wpop-h{display:flex;align-items:center;gap:12px;padding:12px 18px;background:var(--ink);color:#fff;flex-shrink:0}
+.wpop-h b{font-size:16px}
+.wpop-h .mini{color:rgba(255,255,255,.75);font-size:13px}
+.wpop-h .btn{background:#fff;color:var(--ink);border-color:#fff;font-weight:600}
+.wpop-b{flex:1;overflow:auto;padding:14px 18px}
+.wpop .card.tbl thead th{top:0}
+.wpop th,.wpop td{padding:8px 7px}
+.wpop th{white-space:normal;line-height:1.25}
+.wpop th.r{white-space:normal}
+.wpop .tmc{min-width:27px;padding:2px 3px}
+
+.wpop .end-pdv{max-width:220px}
+.r-prod{margin-left:auto;font-size:16px;font-weight:700;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;max-width:55%}
+.pv-c{white-space:nowrap;font-size:12.5px}
+.toast{z-index:100}
+.r-al{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}.r-al .arq-age{font-size:10.5px;padding:0 7px}
+.end-pdv{display:block;font-size:10.5px;line-height:1.3;color:var(--mut);opacity:.85;margin-top:1px;max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arq-dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:3px;font-size:12px;color:var(--ink2)}
 .arq-dt b{font-weight:600}
 .arq-age{display:inline-block;padding:1px 8px;border-radius:9px;font-size:11.5px;font-weight:600}
@@ -245,6 +265,7 @@ dialog input{width:100%;border:1px solid var(--line);border-radius:6px;padding:7
 </div></div>
 
 <div class="wrap" id="app"></div>
+<div class="wpop" id="wpop" hidden></div>
 <div class="toast" id="toast"></div>
 
 <dialog id="dlgGd">
@@ -663,7 +684,8 @@ const temMov = t => t && M.some(k=>t[k]);
 
 /* ========= render ========= */
 const app=document.getElementById('app');
-function render(){
+function render(){ renderMain(); renderPop(); }
+function renderMain(){
   arqBtn(); salvaG();
   const mt=document.getElementById('meta'); mt.textContent = S.rows.length ? `${S.src==='SJ'?'Venda da rede até '+sjRef(SJ.agg).ate:'Sell-out IQVIA'} · ${S.lojas.size} lojas · ${isUN()?'unidades':(S.src==='SJ'?'R$ (venda)':'R$ (PPP)')} · carregado ${String(S.loadedAt).split(' ')[0]}` : 'Acompanhamento de lojas · sell-out'; mt.title=`${S.fileName} · carregado em ${S.loadedAt}${B.rows.length?` · base da rede: ${B.rows.length} lojas`:''}`;
   if(!S.rows.length && (V.rows.length||V.parado.length||V.cob.length||(V.estq&&V.estq.length)||HM)){ if(S.tab==='lojas') S.tab=V.rows.length?'venc':V.parado.length?'parado':(V.estq&&V.estq.length)?'exc':HM?'onde':'cob'; app.innerHTML=tabs()+renderTab(); bindTabs(); bindTab(); return; }
@@ -1834,11 +1856,12 @@ function renderCob(){
       <td class="r ${dCls(e.dias)}"><b>${e.dias!=null?Math.round(e.dias).toLocaleString('pt-BR')+' dias':(c&&c.rede&&!c.g30?'sem venda':'–')}</b></td>
       <td class="r">${e.parR?fmtR(e.parR,'PPP')+`<span class="sub">${e.parUn.toLocaleString('pt-BR')} un · ${e.parL.size} lojas</span>`:'–'}</td>
       <td class="r">${e.vR?fmtR(e.vR,'PPP')+`<span class="sub">${e.vUn.toLocaleString('pt-BR')} un · ${e.vL.size} lojas</span>`:'–'}</td>
-      <td class="r"><b class="${e.risco?'neg':''}">${e.risco?fmtR(e.risco,'PPP'):'–'}</b></td>
+      <td class="r"><b class="${e.risco?'neg':''}">${e.risco?fmtR(e.risco,'PPP'):'–'}</b>${e.risco?`<button class="btn" data-rprod="${esc(e.prod)}" style="display:block;margin:4px 0 0 auto;padding:2px 8px;font-size:11.5px;white-space:nowrap" title="lojas onde o estoque deste produto está mais crítico">Onde está</button>`:''}</td>
       <td class="mini">${esc(acaoCob(e))} <button class="btn" data-wprod="${esc(e.prod)}" style="padding:2px 8px;font-size:11.5px;margin-left:4px" title="lojas que mais vendem este produto">Onde vende</button></td></tr>`; }).join('')}</tbody>
   </table><div class="foot">${list.length} produtos · valores a custo · ${porLoja?'estoque: '+esc(V.estqFile):V.cobFile?esc(V.cobFile):'estoque não carregado'}${V.paradoFile?' · '+esc(V.paradoFile):''}</div></div>`;
 }
 function bindCob(){ document.querySelectorAll('[data-wprod]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); abrirOnde(b.dataset.wprod,''); });
+  document.querySelectorAll('[data-rprod]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); abrirRisco(b.dataset.rprod); });
   const q=document.getElementById('cq'); if(q) q.addEventListener('input',e=>{ V.cq=e.target.value; refreshKeepFocus(); });
   document.querySelectorAll('th[data-csort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.csort; if(V.csort===k) V.cdir*=-1; else { V.csort=k; V.cdir=k==='prod'?1:-1; } render(); });
   document.querySelectorAll('tr.row[data-cprod]').forEach(r=>r.onclick=()=>{ if(!V.rows.length&&!V.parado.length) return; V.q=r.dataset.cprod; V.lim=300; if(V.rows.length&&V.parado.length&&V.fonte!=='ambos'){ V.fonte='ambos'; V.res=null; } S.tab='transf'; window.scrollTo(0,0); render(); }); }
@@ -1974,13 +1997,117 @@ function wCalc(){ const F=wFonte(); if(!F||!W.prod) return null; const pk=W.prod
     rows.push({cn,inf,h,n6,avg,t6:h.reduce((a,b)=>a+b,0),est,g30:e?e.g30:null,cob:avg>0&&est!=null?est/avg:null,comp:Math.max(0,Math.floor(avg*W.meses-(est||0))),d,r:respLoja(cn,pk),baix:sit(cn)==='BAIXADA'}); }
   const eo=W.orig?estOf(W.orig):null; const ho=W.orig?hist(W.orig):null;
   return {F,R,rows,oi,eo,ho,origs:F.est?(E.byP.get(np)||[]).filter(e=>e.q>0||e.par>0):[]}; }
+// nome do PV abreviado: primeiro nome, iniciais do meio e último sobrenome ("Maiane O. B. Martins")
+function pvCurto(n){ const p=String(n||'').trim().split(/\s+/); if(p.length<=2) return p.join(' '); const st=new Set(['de','da','do','das','dos','e']);
+  return [p[0],...p.slice(1,-1).filter(w=>!st.has(w.toLowerCase())).map(w=>w[0].toUpperCase()+'.'),p[p.length-1]].join(' '); }
+const pvCel=r=>r&&r.pv?`<span class="pv-c" title="${esc(r.pv+(r.gd?' · GD '+r.gd:''))}"><span class="pill ${r.ln==='INFINITY'?'inf':'prm'}">${r.ln==='INFINITY'?'INF':'PRM'}</span> <b>${esc(pvCurto(r.pv))}</b>${r.est?' <span class="pill new sm" title="loja fora do IQVIA; PV estimado pela cidade">est.</span>':''}</span>`:'<span class="mini">–</span>';
+// endereço curto do PDV (rua, número · bairro): da consulta à Receita ou da base de lojas
+function endPdv(cn){ const c=S.cache[cn]; if(c&&c.logradouro) return [titulo([c.logradouro,c.numero].filter(Boolean).join(', ')),titulo(c.bairro||'')].filter(Boolean).join(' · ');
+  const b=bl(cn); return b&&b.end?[titulo(b.end),titulo(b.bairro||'')].filter(Boolean).join(' · '):''; }
 function wFiltra(C){ const F=W.f; return C.rows.filter(x=>{ if(x.baix||x.n6<W.min6) return false; if(F.uf.size&&!F.uf.has(x.inf.uf)) return false;
   if(F.gd.size&&!F.gd.has(x.r.gdc)) return false; if(F.pv.size&&!F.pv.has(x.r.pvc)) return false; if(W.km&&W.orig&&!(x.d!=null&&x.d<=W.km)) return false; return true; }); }
 const wChips=(h,R)=>`<span class="tm">${h.map((v,i)=>{ const lb=MES[(R-5+i)%12]; return `<span class="tmc ${v>0?'on':''}" title="${lb}: ${v>0?Math.round(v)+' un':'sem venda'}"><i>${lb}</i>${v>0?Math.round(v):'—'}</span>`; }).join('')}</span>`;
 const fmtUn=v=>v==null?'–':Math.round(v).toLocaleString('pt-BR')+' un';
 const fmtMeses=v=>v==null?'–':v.toLocaleString('pt-BR',{maximumFractionDigits:1})+(v<1.05&&v>=0.95?' mês':' meses');
 function abrirOnde(prod,cn){ const F=wFonte(); if(!F){ toast('Carregue a venda da rede ou o IQVIA mês a mês para ver onde o produto vende'); return; }
-  W.prod=F.key(prod)||prod; W.orig=cn||''; W.lim=300; S.tab='onde'; S.ms=null; window.scrollTo(0,0); render(); }
+  W.prod=F.key(prod)||prod; W.orig=cn||''; W.lim=300; S.ms=null;
+  if(S.tab==='onde'&&!W.pop){ window.scrollTo(0,0); render(); return; }
+  if(W.pop==='risco'){ const b=document.querySelector('#wpop .wpop-b'); Rk._sc=b?b.scrollTop:0; W.back='risco'; } else W.back='';
+  W.pop='onde'; W._sc=0; render(); }
+// janelas por cima da análise ("Onde vende" e "Onde está o risco"); Voltar fecha e a análise fica onde estava
+function renderPop(){ const el=document.getElementById('wpop'); if(!el) return;
+  if(!W.pop||(W.pop==='onde'&&S.tab==='onde'&&!W.back)){ if(!el.hidden){ el.hidden=true; el.innerHTML=''; document.body.style.overflow=''; } W.pop=false; return; }
+  const ri=W.pop==='risco'; const b0=el.querySelector('.wpop-b'); if(b0&&el.dataset.m===W.pop) (ri?Rk:W)._sc=b0.scrollTop;
+  const volta=W.pop==='onde'&&W.back==='risco'?'← Voltar para o risco':'← Voltar';
+  el.innerHTML=`<div class="wpop-in"><div class="wpop-h"><button class="btn" id="wvoltar" title="Fechar e voltar (Esc)">${volta}</button><b>${ri?'Onde está o risco':'Onde vende'}</b><span class="mini">${esc((ri?Rk.prod:W.prod)||'')}</span></div><div class="wpop-b">${ri?renderRisco():renderOnde()}</div></div>`;
+  el.dataset.m=W.pop; el.hidden=false; document.body.style.overflow='hidden';
+  const b1=el.querySelector('.wpop-b'); if(b1) b1.scrollTop=(ri?Rk:W)._sc||0;
+  ri?bindRisco():bindOnde();
+  document.getElementById('wvoltar').onclick=fechaPop;
+  el.onclick=e=>{ if(e.target===el) fechaPop(); }; }
+function fechaPop(){ S.ms=null;
+  if(W.pop==='onde'&&W.back==='risco'){ W.pop='risco'; W.back=''; render(); return; }
+  W.pop=false; W.back=''; const y=window.scrollY; render(); window.scrollTo(0,y); }
+
+/* ========= ONDE ESTÁ O RISCO: lojas mais críticas de um produto (parado + vencendo, estoque e cobertura) ========= */
+const Rk={prod:'',uf:new Set(),todas:false,sort:'risco',dir:-1,lim:300,_sc:0};
+function abrirRisco(prod){ Rk.prod=prod; Rk.lim=300; Rk._sc=0; Rk.uf=new Set(); S.ms=null; W.pop='risco'; W.back=''; render(); }
+const COB_ALTA=4; // meses de venda: acima disso a cobertura da loja é alta
+function riscoCalc(){ const prod=Rk.prod, np=nTxt(prod); const F=wFonte(); const pk=F?(F.key(prod)||''):''; const m=new Map();
+  const g=cn=>{ let e=m.get(cn); if(!e){ e={cn,nm:'',uf:'',est:0,estR:0,g30:0,temE:false,parUn:0,parR:0,vUn:0,vR:0,vMin:null}; m.set(cn,e); } return e; };
+  for(const r of (V.estq||[])){ if(nTxt(r.prod)!==np||!r.cnpj||!passaLoja(r.cnpj,prod)) continue; const e=g(r.cnpj); e.est+=Math.max(0,r.q); e.estR+=r.q>0?(r.ct||0):0; e.g30+=r.g30||0; e.temE=true; e.nm=e.nm||r.loja; e.uf=e.uf||r.uf; }
+  for(const p_ of V.parado){ if(nTxt(p_.prod)!==np) continue; const cn=p_.cnpj||(baseOrigem(p_)||{}).cnpj; if(!cn||!passaLoja(cn,prod)) continue; const e=g(cn); e.parUn+=p_.saldo; e.parR+=p_.saldo*(p_.cu||0); e.nm=e.nm||p_.loja; }
+  for(const it of V.rows){ if(nTxt(it.prod)!==np||!noPrazo(it)) continue; const cn=it.cnpj||(baseOrigem(it)||{}).cnpj; if(!cn||!passaLoja(cn,prod)) continue; const e=g(cn); e.vUn+=it.saldo; e.vR+=it.saldo*(it.cu||it.pu||0); const d=diasV(it); if(d!=null&&(e.vMin==null||d<e.vMin)) e.vMin=d; e.nm=e.nm||it.loja; e.uf=e.uf||it.uf; }
+  const R=F?F.R:null; const rows=[];
+  for(const e of m.values()){ if(!e.temE) e.est=Math.max(e.parUn,e.vUn);
+    const h=F&&pk?[0,1,2,3,4,5].map(i=>F.q(e.cn,pk)(R-5+i)):null; const avg=h?(h[3]+h[4]+h[5])/3:(e.g30||0);
+    const inf=F?F.info(e.cn):{}; const nome=(inf.nome&&inf.nome!==e.cn)?inf.nome:(blNome(e.cn)||titulo(e.nm||e.cn));
+    const x=Object.assign(e,{inf:{nome,cod:inf.cod||blCod(e.cn),cidade:inf.cidade||'',uf:inf.uf||e.uf||lojaUF(e.cn)},h,avg,n6:h?h.filter(v=>v>0).length:null,
+      cob:avg>0?e.est/avg:null,risco:e.parR+e.vR,r:respLoja(e.cn,pk||prod),baix:sit(e.cn)==='BAIXADA'});
+    x.al=[]; if(x.vUn>0) x.al.push({c:'vel',t:x.vMin!=null&&x.vMin<0?'já vencido':'vence'+(x.vMin!=null?' em '+x.vMin+' dias':'')});
+    // meses seguidos sem venda, contados no mês a mês mostrado (6 meses)
+    let z=null; if(h&&x.avg===0){ z=0; for(let i=5;i>=0&&!(h[i]>0);i--) z++; } x.semV=z; const zTxt=z==null?'':z>=6?'6 meses ou mais':z+' meses';
+    // parado e sem venda viram um alerta só: "parado há N meses"
+    if(x.parUn>0) x.al.push({c:'vel',t:z!=null&&z>=3?'parado há '+zTxt:'parado 90 dias'});
+    else if(x.est>0&&x.avg===0) x.al.push({c:'at',t:z!=null?'sem venda há '+zTxt:'sem venda'});
+    if(!(x.est>0&&x.avg===0)&&x.cob!=null&&x.cob>COB_ALTA) x.al.push({c:'at',t:'cobertura alta'});
+    rows.push(x); }
+  return {F,R,pk,rows}; }
+function riscoFiltra(C){ return C.rows.filter(x=>(Rk.todas?(x.est>0||x.risco>0):x.risco>0)&&(!Rk.uf.size||Rk.uf.has(x.inf.uf))); }
+function riscoSort(list){ const sk={loja:x=>x.inf.nome,risco:x=>x.risco,par:x=>x.parR,venc:x=>x.vR,vmin:x=>x.vMin??1e9,est:x=>x.est,cob:x=>x.cob??(x.est>0?1e9:-1),avg:x=>x.avg}[Rk.sort]||(x=>x.risco);
+  return list.sort((a,b)=>{ const x=sk(a),y=sk(b); return (typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*Rk.dir || b.risco-a.risco || (b.cob??0)-(a.cob??0); }); }
+function renderRisco(){ if(!Rk.prod) return '';
+  const C=riscoCalc(); const all=C.rows.filter(x=>x.risco>0||x.est>0); const list=riscoSort(riscoFiltra(C));
+  if(!all.length) return `<div class="empty"><h2>Nada em risco</h2>"${esc(Rk.prod)}" não tem estoque parado nem vencendo em ${V.prazo} dias nas lojas${filtLoja()?' do filtro':''}.</div>`;
+  const tot=C.rows.reduce((s_,x)=>s_+x.risco,0), comR=C.rows.filter(x=>x.risco>0);
+  const top=[...comR].sort((a,b)=>b.risco-a.risco); const n10=Math.min(10,top.length); const t10=top.slice(0,n10).reduce((s_,x)=>s_+x.risco,0);
+  const parT=C.rows.reduce((s_,x)=>s_+x.parR,0), vT=C.rows.reduce((s_,x)=>s_+x.vR,0), estT=C.rows.reduce((s_,x)=>s_+x.est,0), estRT=C.rows.reduce((s_,x)=>s_+x.estR,0);
+  const altas=C.rows.filter(x=>x.est>0&&(x.avg===0||(x.cob!=null&&x.cob>COB_ALTA))).length;
+  const ufs=[...new Set(all.map(x=>x.inf.uf).filter(Boolean))].sort();
+  const kp=`<div class="kpis">
+    <div class="kpi"><div class="l">Em risco</div><div class="v neg">${fmtR(tot,'PPP')}</div><div class="d">parado ${fmtR(parT,'PPP')} + vencendo em ${V.prazo} dias ${fmtR(vT,'PPP')} · a custo</div></div>
+    <div class="kpi"><div class="l">Lojas com risco</div><div class="v">${comR.length.toLocaleString('pt-BR')} lojas</div><div class="d">${n10?`as ${n10} mais críticas somam ${fmtR(t10,'PPP')} (${tot?Math.round(t10/tot*100):0} %)`:''}</div></div>
+    <div class="kpi"><div class="l">Estoque nas lojas</div><div class="v">${fmtUn(estT)}</div><div class="d">${estRT?fmtR(estRT,'PPP')+' a custo · ':''}${(V.estq&&V.estq.length)?'pelo estoque por loja':'<b>estoque por loja não carregado</b>: só o que está parado ou vencendo'}</div></div>
+    <div class="kpi"><div class="l">Cobertura alta ou sem venda</div><div class="v">${altas.toLocaleString('pt-BR')} lojas</div><div class="d">estoque acima de ${COB_ALTA} meses da venda da loja${C.F?'':' (sem venda carregada: usa o giro 30)'}</div></div></div>`;
+  const bar=`<div class="bar">
+    <div class="chips"><button class="chip ${!Rk.uf.size?'on':''}" data-ruf="">Todas UF</button>${ufs.map(u=>`<button class="chip ${Rk.uf.has(u)?'on':''}" data-ruf="${u}">${u}</button>`).join('')}</div>
+    <div class="seg"><button class="${!Rk.todas?'on':''}" data-rtodas="0">Só lojas com risco</button><button class="${Rk.todas?'on':''}" data-rtodas="1">Todas com estoque</button></div>
+    <button class="btn" id="rexp" style="padding:6px 11px;font-size:12px">Exportar (.xlsx)</button><span class="r-prod" title="${esc(Rk.prod)}">${esc(Rk.prod)}</span></div>`;
+  const th=(k,l,r,tt)=>`<th class="${r?'r ':''}${Rk.sort===k?'sorted':''}" data-rsort="${k}"${tt?` title="${tt}"`:''}>${l}${Rk.sort===k?(Rk.dir<0?' ▼':' ▲'):''}</th>`;
+  const rows=list.slice(0,Rk.lim).map(x=>`<tr>
+    <td style="min-width:160px">${dot(x.cn)}<b>${esc(x.inf.nome)}</b>${x.inf.cod?` <span class="cod">loja ${esc(x.inf.cod)}</span>`:''}<span class="sub">${esc(x.inf.cidade?titulo(x.inf.cidade)+'/'+x.inf.uf:x.inf.uf)}</span>${(()=>{ const a=endPdv(x.cn); return a?`<span class="end-pdv" title="${esc(a)}">${esc(a)}</span>`:''; })()}
+      <span class="r-al">${x.al.map(a=>`<span class="arq-age ${a.c}">${esc(a.t)}</span>`).join('')}</span></td>
+    <td>${pvCel(x.r)}</td>
+    <td>${x.h?wChips(x.h,C.R):'<span class="mini">–</span>'}</td>
+    <td class="r"><b>${x.avg.toLocaleString('pt-BR',{maximumFractionDigits:1})} un</b>${!x.h&&x.g30?'<span class="sub">giro 30</span>':''}</td>
+    <td class="r">${fmtUn(x.est)}${x.estR?`<span class="sub">${fmtR(x.estR,'PPP')}</span>`:''}</td>
+    <td class="r ${x.est>0&&(x.avg===0||(x.cob!=null&&x.cob>COB_ALTA))?'neg':''}">${x.est>0&&x.avg===0?'sem venda':fmtMeses(x.cob)}</td>
+    <td class="r">${x.parR?fmtR(x.parR,'PPP')+`<span class="sub">${fmtUn(x.parUn)}</span>`:'–'}</td>
+    <td class="r">${x.vR?fmtR(x.vR,'PPP')+`<span class="sub">${fmtUn(x.vUn)}${x.vMin!=null?' · '+(x.vMin<0?'já vencido':'1º em '+x.vMin+' dias'):''}</span>`:'–'}</td>
+    <td class="r"><b class="${x.risco?'neg':''}">${x.risco?fmtR(x.risco,'PPP'):'–'}</b><button class="btn" data-rond="${x.cn}" style="display:block;margin:4px 0 0 auto;padding:2px 8px;font-size:11.5px;white-space:nowrap" title="lojas que mais vendem este produto, com esta loja como origem do remanejamento">Onde vende</button></td></tr>`).join('');
+  return `${kp}${bar}<div class="card tbl"><table>
+    <thead><tr>${th('loja','Loja')}<th>PV</th><th title="últimos 6 meses fechados">Vendas mês a mês (un)</th>${th('avg','Média/mês',1,'média dos últimos 3 meses fechados')}${th('est','Estoque',1)}${th('cob','Cobertura',1,'estoque ÷ média por mês')}${th('par','Parado 90 dias',1,'a custo')}${th('venc','Vence em '+V.prazo+' dias',1,'a custo')}${th('risco','Em risco',1,'parado + vencendo, a custo')}</tr></thead>
+    <tbody>${rows||`<tr><td colspan="9" class="mini" style="padding:14px">Nenhuma loja com os filtros atuais.</td></tr>`}</tbody></table>
+    ${list.length>Rk.lim?`<div style="text-align:center;padding:10px"><button class="btn" id="rmais">Mostrar mais ${Math.min(300,list.length-Rk.lim)} de ${(list.length-Rk.lim).toLocaleString('pt-BR')} restantes</button></div>`:''}
+    <div class="foot">${list.length.toLocaleString('pt-BR')} lojas · ${esc(Rk.prod)} · em risco = parado 90 dias + vencendo em ${V.prazo} dias, a custo (mesma conta da coluna Em risco) · cobertura alta = acima de ${COB_ALTA} meses de venda · clique em <b>Onde vende</b> para remanejar a partir da loja</div></div>`; }
+function bindRisco(){ const $=s=>document.querySelector(s);
+  document.querySelectorAll('[data-ruf]').forEach(b=>b.onclick=()=>{ const u=b.dataset.ruf; if(!u) Rk.uf.clear(); else Rk.uf.has(u)?Rk.uf.delete(u):Rk.uf.add(u); render(); });
+  document.querySelectorAll('[data-rtodas]').forEach(b=>b.onclick=()=>{ Rk.todas=b.dataset.rtodas==='1'; render(); });
+  document.querySelectorAll('th[data-rsort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.rsort; if(Rk.sort===k) Rk.dir*=-1; else { Rk.sort=k; Rk.dir=(k==='loja'||k==='vmin')?1:-1; } render(); });
+  document.querySelectorAll('[data-rond]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); abrirOnde(Rk.prod,b.dataset.rond); });
+  const m=$('#rmais'); if(m) m.onclick=()=>{ Rk.lim+=300; render(); };
+  const ex=$('#rexp'); if(ex) ex.onclick=exportRisco; }
+async function exportRisco(){ const btn=document.getElementById('rexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
+  try{ const ExcelJS=await loadExcelJS(); const C=riscoCalc(); const list=riscoSort(riscoFiltra(C)); if(!list.length){ toast('Nenhuma loja com os filtros atuais'); return; }
+    const R=C.R; const lbs=C.F?[0,1,2,3,4,5].map(i=>ymLab(R-5+i)):[];
+    const g=[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:x=>+x.inf.cod||x.inf.cod||''},{h:'Loja',b:1,v:x=>x.inf.nome},{h:'Cidade/UF',v:x=>cidUF(x.inf.cidade,x.inf.uf)},{h:'Endereço',v:x=>endPdv(x.cn)},{h:'Alerta',v:x=>x.al.map(a=>a.t).join(' · ')}]},
+      {t:'VENDA MÊS A MÊS',bg:XC.prd,tc:XC.prdT,cols:lbs.map((l,i)=>({h:l,fmt:XF.un,v:x=>x.h&&x.h[i]||null})).concat([{h:'Média/mês',fmt:XF.un1,b:1,v:x=>Math.round(x.avg*10)/10}])},
+      {t:'ESTOQUE E RISCO (A CUSTO)',bg:XC.qtd,tc:XC.qtdT,cols:[{h:'Estoque',fmt:XF.un,v:x=>x.est},{h:'Estoque R$',fmt:XF.rs,v:x=>x.estR||null},{h:'Cobertura (meses)',fmt:'0.0',v:x=>x.cob==null?null:Math.round(x.cob*10)/10},
+        {h:'Parado un',fmt:XF.un,v:x=>x.parUn||null},{h:'Parado R$',fmt:XF.rs,v:x=>x.parR||null},{h:'Vence un',fmt:XF.un,v:x=>x.vUn||null},{h:'Vence R$',fmt:XF.rs,v:x=>x.vR||null},{h:'1º vencimento (dias)',fmt:'0',v:x=>x.vMin},{h:'Em risco R$',fmt:XF.rs,b:1,v:x=>x.risco||null,cor:x=>x.risco?XC.neg:null}]},
+      {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'Linha',v:x=>x.r&&x.r.ln==='INFINITY'?'INF':'PRM'},{h:'PV',v:x=>x.r?x.r.pv:''},{h:'GD',v:x=>x.r?x.r.gd:''}]}];
+    const wb=new ExcelJS.Workbook(); xSheet(wb,'Onde está o risco',g,list,{fixas:2,total:somaCols(['Estoque','Estoque R$','Parado un','Parado R$','Vence un','Vence R$','Em risco R$']),topo:[{t:`Onde está o risco · ${Rk.prod}`,f:{bold:true,size:12},h:20},{t:`em risco = parado 90 dias + vencendo em ${V.prazo} dias, a custo · gerado em ${new Date().toLocaleDateString('pt-BR')}`,f:{size:10,color:{argb:XC.mut}},h:16}]});
+    baixar(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nomeArq(`Risco ${Rk.prod} ${new Date().toISOString().slice(0,10)}`)+'.xlsx'); toast('Planilha gerada');
+  }catch(err){ console.error(err); toast('Não consegui gerar a exportação ('+err.message+')'); } finally{ if(btn){ btn.disabled=false; btn.textContent=lab; } } }
 function renderOnde(){ const F=wFonte();
   if(!F) return `<div class="empty"><h2>Falta a venda das lojas</h2>Carregue o relatório de venda da rede (ou o IQVIA mês a mês) para ver quais lojas mais vendem cada produto.</div>`;
   const ctl=`<div class="bar" style="background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px 14px">
@@ -2020,8 +2147,8 @@ function renderOnde(){ const F=wFonte();
     <button class="btn" id="wexp" style="padding:6px 11px;font-size:12px">Exportar (.xlsx)</button></div>`;
   const th=(k,l,r,tt)=>`<th class="${r?'r ':''}${W.sort===k?'sorted':''}" data-wsort="${k}"${tt?` title="${tt}"`:''}>${l}${W.sort===k?(W.dir<0?' ▼':' ▲'):''}</th>`;
   const rows=list.slice(0,W.lim).map(x=>`<tr>
-    <td style="min-width:150px">${dot(x.cn)}<b>${esc(x.inf.nome)}</b>${x.inf.cod?` <span class="cod">loja ${esc(x.inf.cod)}</span>`:''}<span class="sub">${esc(x.inf.cidade?titulo(x.inf.cidade)+'/'+x.inf.uf:x.inf.uf)}</span></td>
-    <td style="max-width:210px;font-size:12.5px">${x.r.pv?`<span class="pill ${x.r.ln==='INFINITY'?'inf':'prm'}">${x.r.ln==='INFINITY'?'INF':'PRM'}</span> <b>${esc(x.r.pv)}</b>${x.r.est?' <span class="pill new sm" title="loja fora do IQVIA; PV estimado pela cidade">estimado</span>':''}<span class="sub">GD ${esc(x.r.gd)}</span>`:'<span class="mini">–</span>'}</td>
+    <td style="min-width:150px">${dot(x.cn)}<b>${esc(x.inf.nome)}</b>${x.inf.cod?` <span class="cod">loja ${esc(x.inf.cod)}</span>`:''}<span class="sub">${esc(x.inf.cidade?titulo(x.inf.cidade)+'/'+x.inf.uf:x.inf.uf)}</span>${(()=>{ const a=endPdv(x.cn); return a?`<span class="end-pdv" title="${esc(a)}">${esc(a)}</span>`:''; })()}</td>
+    <td>${pvCel(x.r)}</td>
     ${W.orig?`<td class="r mini">${fmtKm(x.d)}</td>`:''}
     <td>${wChips(x.h,C.R)}</td>
     <td class="r"><span class="fq ${x.n6>=5?'m':'r'}">${x.n6} de 6</span></td>
@@ -2030,7 +2157,7 @@ function renderOnde(){ const F=wFonte();
     <td class="r ${x.cob!=null&&x.cob>W.meses?'neg':''}">${fmtMeses(x.cob)}</td>
     <td class="r"><b class="${x.comp?'pos':''}">${x.comp?fmtUn(x.comp):'–'}</b></td></tr>`).join('');
   return `${ctl}${par}${kp}${bar}<div class="card tbl"><table>
-    <thead><tr>${th('loja','Loja')}<th>PV · GD</th>${W.orig?th('d','Distância',1):''}${th('t6','Vendas mês a mês (un)',0,'últimos 6 meses fechados')}${th('n6','Meses',1,'em quantos dos últimos 6 meses a loja vendeu')}${th('avg','Média/mês',1,'média dos últimos 3 meses fechados')}${th('est','Estoque',1)}${th('cob','Cobertura',1,'estoque ÷ média por mês')}${th('comp','Comporta',1,'média/mês × meses escolhidos − estoque, arredondado para baixo')}</tr></thead>
+    <thead><tr>${th('loja','Loja')}<th>PV</th>${W.orig?th('d','Distância',1):''}${th('t6','Vendas mês a mês (un)',0,'últimos 6 meses fechados')}${th('n6','Meses',1,'em quantos dos últimos 6 meses a loja vendeu')}${th('avg','Média/mês',1,'média dos últimos 3 meses fechados')}${th('est','Estoque',1)}${th('cob','Cobertura',1,'estoque ÷ média por mês')}${th('comp','Comporta',1,'média/mês × meses escolhidos − estoque, arredondado para baixo')}</tr></thead>
     <tbody>${rows||`<tr><td colspan="9" class="mini" style="padding:14px">Nenhuma loja vendeu "${esc(W.prod)}" em ${W.min6} dos últimos 6 meses com os filtros atuais.</td></tr>`}</tbody></table>
     ${list.length>W.lim?`<div style="text-align:center;padding:10px"><button class="btn" id="wmais">Mostrar mais ${Math.min(300,list.length-W.lim)} de ${(list.length-W.lim).toLocaleString('pt-BR')} restantes</button></div>`:''}
     <div class="foot">${list.length.toLocaleString('pt-BR')} lojas · ${esc(W.prod)} · média/mês = venda dos últimos 3 meses fechados ÷ 3 · lojas com CNPJ baixado ficam fora${F.est?(V.estq&&V.estq.length?' · estoque: '+esc(V.estqFile):' · estoque só das lojas nas planilhas de sem giro e a vencer'):' · estoque não disponível com o IQVIA como fonte'}</div></div>`; }
@@ -2049,7 +2176,7 @@ function bindOnde(){ const $=s=>document.querySelector(s); const F=wFonte(); bin
 async function exportOnde(){ const btn=document.getElementById('wexp'); const lab=btn?btn.textContent:''; if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
   try{ const ExcelJS=await loadExcelJS(); const C=wCalc(); if(!C){ return; } const list=wFiltra(C).sort((a,b)=>b.avg-a.avg); if(!list.length){ toast('Nenhuma loja com os filtros atuais'); return; }
     const R=C.R, lbs=[0,1,2,3,4,5].map(i=>ymLab(R-5+i));
-    const g=[{t:'LOJA',bg:XC.dst,tc:XC.dstT,cols:[{h:'Cód.',v:x=>+x.inf.cod||x.inf.cod||''},{h:'Loja',b:1,v:x=>x.inf.nome},{h:'Cidade/UF',v:x=>cidUF(x.inf.cidade,x.inf.uf)}].concat(W.orig?[{h:'Distância',fmt:XF.km,v:x=>x.d==null?null:Math.round(x.d)}]:[])},
+    const g=[{t:'LOJA',bg:XC.dst,tc:XC.dstT,cols:[{h:'Cód.',v:x=>+x.inf.cod||x.inf.cod||''},{h:'Loja',b:1,v:x=>x.inf.nome},{h:'Cidade/UF',v:x=>cidUF(x.inf.cidade,x.inf.uf)},{h:'Endereço',v:x=>endPdv(x.cn)}].concat(W.orig?[{h:'Distância',fmt:XF.km,v:x=>x.d==null?null:Math.round(x.d)}]:[])},
       {t:'VENDA MÊS A MÊS',bg:XC.prd,tc:XC.prdT,cols:lbs.map((l,i)=>({h:l,fmt:XF.un,v:x=>x.h[i]||null})).concat([{h:'Meses c/ venda',fmt:'0',v:x=>x.n6},{h:'Média/mês',fmt:XF.un1,b:1,v:x=>Math.round(x.avg*10)/10}])},
       {t:'ESTOQUE',bg:XC.qtd,tc:XC.qtdT,cols:[{h:'Estoque',fmt:XF.un,v:x=>x.est},{h:'Cobertura (meses)',fmt:'0.0',v:x=>x.cob==null?null:Math.round(x.cob*10)/10},{h:'Comporta receber',fmt:XF.un,b:1,v:x=>x.comp,cor:x=>x.comp?XC.pos:null}]},
       {t:'RESPONSÁVEIS',bg:XC.prd,tc:XC.mut,cols:[{h:'Linha',v:x=>x.r.ln==='INFINITY'?'INF':'PRM'},{h:'PV',v:x=>x.r.pv+(x.r.est?' (estimado)':'')},{h:'GD',v:x=>x.r.gd}]}];
@@ -2087,7 +2214,7 @@ function bindMs(){
 function msRefresh(){ const l=document.querySelector('.ms-list'); const st=l?l.scrollTop:0; refreshKeepFocus(); const n=document.querySelector('.ms-list'); if(n) n.scrollTop=st; }
 function afterMs(k){ if(k==='v_status'&&V.res) allocate(V.res); if(/gd$/.test(k) && G.gd.size && S.rows.length){ const ok=new Set(S.rows.filter(r=>G.gd.has(cod(r.dist))).map(r=>cod(r.set))); for(const p of [...G.pv]) if(!ok.has(p)) G.pv.delete(p); } }
 document.addEventListener('click',e=>{ if(S.ms && !e.target.closest('.ms')){ S.ms=null; render(); } });
-document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&S.ms){ S.ms=null; render(); } });
+document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||dlgArq.open) return; if(S.ms){ S.ms=null; render(); } else if(W.pop) fechaPop(); });
 
 /* ========= eventos ========= */
 function bind(){
