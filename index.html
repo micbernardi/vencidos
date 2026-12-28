@@ -31,6 +31,8 @@ button{cursor:pointer}
 .tabs button:hover{background:rgba(255,255,255,.08);color:#fff}
 .tabs button.on{background:#fff;color:var(--ink);font-weight:600}
 .tabs button .mini{color:inherit;font-size:13px;font-weight:400}
+.tabs button[data-tab=venc]{flex-wrap:wrap;row-gap:0}
+.tabs button[data-tab]{align-content:center;align-items:center}
 .tabs hr{width:100%;border:0;border-top:1px solid #33526A;margin:14px 0}
 .hdr :focus-visible,.tabs :focus-visible{outline-color:#fff}
 /* área principal: título, ferramentas e R$/un na mesma linha */
@@ -795,7 +797,7 @@ function filtrosAtivos(){ const ch=[]; const add=(k,v,lab)=>ch.push(`<span class
   if(!ch.length) return ''; return `<div class="bar" title="valem em todas as telas">${ch.join('')}<button class="btn" id="gclrAll">Limpar</button></div>`; }
 function tabs(){ const nPd=V.rows.filter(it=>it.saldo>0&&ehPerdido(it)).length; const n=V.rows.filter(paraAgir).length, np=V.parado.length;
   const b=(k,lab,sub)=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${lab}${sub?` <span class="mini">${sub}</span>`:''}</button>`;
-  return `<div class="tabs" role="navigation" aria-label="Telas">${b('lojas','Lojas')}${b('onde','Onde vende')}${b('cob','Estoque da rede')}<hr>${b('venc','Vencimentos',n?n.toLocaleString('pt-BR')+' itens':'')}${b('perd','Itens perdidos',nPd?nPd.toLocaleString('pt-BR')+(nPd===1?' item':' itens'):'')}${b('parado','Sem giro',np?np.toLocaleString('pt-BR')+' itens':'')}${b('exc','Estoque alto')}${b('giro','Giro')}${b('transf','Transferências')}</div>`+filtrosAtivos(); }
+  return `<div class="tabs" role="navigation" aria-label="Telas">${b('lojas','Lojas')}${b('onde','Onde vende')}${b('cob','Estoque da rede')}<hr>${b('venc','Vencimentos',n?n.toLocaleString('pt-BR')+' itens em '+V.prazo+' dias':'')}${b('perd','Itens perdidos',nPd?nPd.toLocaleString('pt-BR')+(nPd===1?' item':' itens'):'')}${b('parado','Sem giro',np?np.toLocaleString('pt-BR')+' itens':'')}${b('exc','Estoque alto')}${b('giro','Giro')}${b('transf','Transferências')}</div>`+filtrosAtivos(); }
 function bindTabs(){ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; if(S.tab==='lojas'){ S.view='list'; S.pediuLojas=true; } S.ms=null; window.scrollTo(0,0); render(); });
   document.querySelectorAll('[data-gclr]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); G[b.dataset.gclr].delete(b.dataset.gv); S.ms=null; V.lim=300; render(); });
   const ga=document.getElementById('gclrAll'); if(ga) ga.onclick=()=>{ for(const k in G) G[k].clear(); S.ms=null; V.lim=300; render(); }; }
