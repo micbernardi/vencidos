@@ -191,6 +191,13 @@ tr.cand-h td+td{padding-left:12px}
 .pv-c{white-space:nowrap;font-size:13px}
 .end-pdv{display:block;font-size:12px;color:var(--mut);max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .r-al{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+/* Buscar estoque: campo largo e uma célula de loja para todas as apresentações */
+.tb input.bq{flex:1 1 200px;max-width:340px;border-color:var(--ink)}
+#bres{min-width:0}
+#app>.tb:has(.bq){justify-content:flex-start}
+.busca td.bl{vertical-align:top;border-bottom-color:var(--line);min-width:220px;cursor:default}
+.busca tr.fim td{border-bottom-color:var(--line)}
+.busca tbody tr.row:hover td.bl{background:#fff}
 /* listas de seleção */
 .ms{position:relative}
 .ms-btn{width:100%;height:38px;display:block;text-align:left;border:1px solid var(--line);background:#fff;border-radius:6px;padding:0 10px;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -537,10 +544,10 @@ const sjL = cnpj => SJ.agg ? SJ.agg.lojas[cnpj] || null : null;
 /* cadastro das lojas tirado das planilhas de estoque, sem giro e a vencer: nome, número da loja e endereço.
    Completa o que faltar na base da rede, na venda da rede e na Receita. */
 let CAD={}; let _cad=null,_cadK=null;
-function cadLe(data,hi){ const h=data[hi].map(x=>String(x??'').trim()); const ix=n=>h.indexOf(n); const c={cn:ix('CNPJ Loja'),id:ix('ID Loja'),nome:ix('Nome Loja'),end:ix('Logradouro'),num:ix('Número Endereço'),cid:ix('Cidade'),uf:ix('Estado')};
+function cadLe(data,hi){ const h=data[hi].map(x=>String(x??'').trim()); const ix=n=>h.indexOf(n); const c={cn:ix('CNPJ Loja'),id:ix('ID Loja'),nome:ix('Nome Loja'),end:ix('Logradouro'),num:ix('Número Endereço'),cid:ix('Cidade'),uf:ix('Estado'),bai:ix('Bairro')};
   if(c.cn<0||c.nome<0) return; const v=(r,k)=>{ const t=c[k]>=0?String(r[c[k]]??'').trim():''; return t==='-'?'':t; };
   for(let i=hi+1;i<data.length;i++){ const r=data[i]; if(!r) continue; const cn=onlyDigits(r[c.cn]); if(cn.length<11) continue; const k=cn.padStart(14,'0'), o=CAD[k]||(CAD[k]={});
-    for(const f of ['id','nome','end','num','cid','uf']){ const t=v(r,f); if(t) o[f]=t; } }
+    for(const f of ['id','nome','end','num','cid','uf','bai']){ const t=v(r,f); if(t) o[f]=t; } }
   idb.set('ljcad',CAD).catch(()=>{}); _cadK=null; }
 function cadLj(cn){ const sig=[CAD,V.estq,V.parado,V.rows]; if(!_cadK||!sig.every((x,i)=>x===_cadK[i])){ _cad=new Map(); for(const k in CAD) _cad.set(k,CAD[k]);
     for(const [l,id] of [[V.estq||[],'id'],[V.parado,'fil'],[V.rows,'fil']]) for(const r of l) if(r.cnpj&&r.loja&&!_cad.has(r.cnpj)) _cad.set(r.cnpj,{nome:r.loja,id:String(r[id]||'')}); _cadK=sig; }
@@ -767,9 +774,9 @@ const aj=t=>`<details class="aj"><summary>Ajuda</summary><div>${t}</div></detail
 document.addEventListener('toggle',e=>{ const d=e.target; if(d.dataset&&d.dataset.dd&&d.isConnected){ d.open?DD.add(d.dataset.dd):DD.delete(d.dataset.dd); } },true);
 document.addEventListener('click',e=>{ document.querySelectorAll('.dd[open]').forEach(d=>{ if(!d.contains(e.target)){ DD.delete(d.dataset.dd); d.open=false; } }); },true);
 document.addEventListener('keydown',e=>{ if(e.key!=='Escape'||S.ms||!DD.size) return; e.stopPropagation(); DD.clear(); document.querySelectorAll('.dd[open]').forEach(d=>{ d.open=false; d.querySelector('summary').focus(); }); },true);
-const TELAS={lojas:'Lojas',onde:'Onde vende',cob:'Estoque da rede',venc:'Vencimentos',perd:'Itens perdidos',parado:'Sem giro',exc:'Estoque alto',giro:'Giro',transf:'Transferências'};
+const TELAS={lojas:'Lojas',busca:'Buscar estoque',onde:'Onde vende',cob:'Estoque da rede',venc:'Vencimentos',perd:'Itens perdidos',parado:'Sem giro',exc:'Estoque alto',giro:'Giro',transf:'Transferências'};
 function titTela(){ document.body.dataset.tela=S.tab; document.getElementById('ttl').textContent=TELAS[S.tab]||'';
-  document.getElementById('meta').textContent=S.tab==='lojas'?(S.rows.length?(S.src==='SJ'?'venda até '+sjRef(SJ.agg).ate:'IQVIA até '+P.mes):''):S.tab==='venc'||(S.tab==='transf'&&V.fonte!=='parado')?'vence em '+(PERDA_DIAS+1)+' a '+V.prazo+' dias':S.tab==='perd'?'já vencidos ou vencem em até '+PERDA_DIAS+' dias':S.tab==='parado'||S.tab==='transf'?'sem venda há 90 dias':S.tab==='exc'?'acima de '+X.meses+' meses de venda':''; }
+  document.getElementById('meta').textContent=S.tab==='lojas'?(S.rows.length?(S.src==='SJ'?'venda até '+sjRef(SJ.agg).ate:'IQVIA até '+P.mes):''):S.tab==='venc'||(S.tab==='transf'&&V.fonte!=='parado')?'vence em '+(PERDA_DIAS+1)+' a '+V.prazo+' dias':S.tab==='perd'?'já vencidos ou vencem em até '+PERDA_DIAS+' dias':S.tab==='parado'||S.tab==='transf'?'sem venda há 90 dias':S.tab==='exc'?'acima de '+X.meses+' meses de venda':S.tab==='busca'&&V.estq&&V.estq.length&&FA.estq&&FA.estq.arq?'estoque de '+fDia(FA.estq.arq):''; }
 const app=document.getElementById('app');
 function render(){ renderMain(); titTela(); renderPop(); }
 function renderMain(){
@@ -784,8 +791,8 @@ function renderMain(){
   app.innerHTML = tabs() + (dup?`<div class="hint"><b>As duas extrações do IQVIA têm os mesmos números.</b> A que está como "R$ (PPP)" parece ser a mesma extração em unidades. Carregue a extração em PPP de novo: o agente identifica a métrica pela célula "Filtros aplicados: Tipo de Métrica é …" e, se ela faltar, pela palavra "un" no nome do arquivo.</div>`:'') + renderTab();
   bindTabs(); bindTab();
 }
-function renderTab(){ return S.tab==='perd'?renderPerd():S.tab==='giro'?renderGiro():S.tab==='exc'?renderExc():S.tab==='onde'?renderOnde():S.tab==='transf'?renderVenc():S.tab==='venc'?renderLista('venc'):S.tab==='parado'?renderLista('parado'):S.tab==='cob'?renderCob():(S.view==='list'?renderList():renderDet()); }
-function bindTab(){ if(S.tab==='perd') return bindPerd(); if(S.tab==='giro') bindGiro(); else if(S.tab==='exc') bindExc(); else if(S.tab==='onde') bindOnde(); else if(S.tab==='transf') bindVenc(); else if(S.tab==='venc'||S.tab==='parado') bindLista(S.tab); else if(S.tab==='cob') bindCob(); else bind(); }
+function renderTab(){ return S.tab==='busca'?renderBusca():S.tab==='perd'?renderPerd():S.tab==='giro'?renderGiro():S.tab==='exc'?renderExc():S.tab==='onde'?renderOnde():S.tab==='transf'?renderVenc():S.tab==='venc'?renderLista('venc'):S.tab==='parado'?renderLista('parado'):S.tab==='cob'?renderCob():(S.view==='list'?renderList():renderDet()); }
+function bindTab(){ if(S.tab==='busca') return bindBusca(); if(S.tab==='perd') return bindPerd(); if(S.tab==='giro') bindGiro(); else if(S.tab==='exc') bindExc(); else if(S.tab==='onde') bindOnde(); else if(S.tab==='transf') bindVenc(); else if(S.tab==='venc'||S.tab==='parado') bindLista(S.tab); else if(S.tab==='cob') bindCob(); else bind(); }
 // nome a partir do código de PV/GD (101101 → "Luciana … (101101)")
 let _cl=null,_clK=null;
 function codLab(c){ const ms=allModels(); const k=ms.length+'|'+(HM?HM.loadedAt:'')+'|'+SJ.loadedAt+'|'+['UN','PPP'].map(m=>S.D.IQ.data[m]?S.D.IQ.data[m].loadedAt:'').join();
@@ -797,8 +804,8 @@ function filtrosAtivos(){ const ch=[]; const add=(k,v,lab)=>ch.push(`<span class
   if(!ch.length) return ''; return `<div class="bar" title="valem em todas as telas">${ch.join('')}<button class="btn" id="gclrAll">Limpar</button></div>`; }
 function tabs(){ const nPd=V.rows.filter(it=>it.saldo>0&&ehPerdido(it)).length; const n=V.rows.filter(paraAgir).length, np=V.parado.length;
   const b=(k,lab,sub)=>`<button class="${S.tab===k?'on':''}" data-tab="${k}">${lab}${sub?` <span class="mini">${sub}</span>`:''}</button>`;
-  return `<div class="tabs" role="navigation" aria-label="Telas">${b('lojas','Lojas')}${b('onde','Onde vende')}${b('cob','Estoque da rede')}<hr>${b('venc','Vencimentos',n?n.toLocaleString('pt-BR')+' itens em '+V.prazo+' dias':'')}${b('perd','Itens perdidos',nPd?nPd.toLocaleString('pt-BR')+(nPd===1?' item':' itens'):'')}${b('parado','Sem giro',np?np.toLocaleString('pt-BR')+' itens':'')}${b('exc','Estoque alto')}${b('giro','Giro')}${b('transf','Transferências')}</div>`+filtrosAtivos(); }
-function bindTabs(){ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; if(S.tab==='lojas'){ S.view='list'; S.pediuLojas=true; } S.ms=null; window.scrollTo(0,0); render(); });
+  return `<div class="tabs" role="navigation" aria-label="Telas">${b('lojas','Lojas')}${b('busca','Buscar estoque')}${b('onde','Onde vende')}${b('cob','Estoque da rede')}<hr>${b('venc','Vencimentos',n?n.toLocaleString('pt-BR')+' itens em '+V.prazo+' dias':'')}${b('perd','Itens perdidos',nPd?nPd.toLocaleString('pt-BR')+(nPd===1?' item':' itens'):'')}${b('parado','Sem giro',np?np.toLocaleString('pt-BR')+' itens':'')}${b('exc','Estoque alto')}${b('giro','Giro')}${b('transf','Transferências')}</div>`+filtrosAtivos(); }
+function bindTabs(){ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{ S.tab=b.dataset.tab; if(S.tab==='lojas'){ S.view='list'; S.pediuLojas=true; } S.ms=null; window.scrollTo(0,0); render(); if(S.tab==='busca'){ const n=document.getElementById('bq'); if(n) n.focus(); } });
   document.querySelectorAll('[data-gclr]').forEach(b=>b.onclick=e=>{ e.stopPropagation(); G[b.dataset.gclr].delete(b.dataset.gv); S.ms=null; V.lim=300; render(); });
   const ga=document.getElementById('gclrAll'); if(ga) ga.onclick=()=>{ for(const k in G) G[k].clear(); S.ms=null; V.lim=300; render(); }; }
 const lojaNome = l => titulo(l.cidade)+(l.bairro?' · '+titulo(l.bairro):'');
@@ -839,7 +846,7 @@ function filtered(){
     if(F.sit.size && !F.sit.has(sit(l.cnpj))) return false;
     if(F.marca.size && !temMov(lt(l))) return false;
     if(q){ const b=bl(l.cnpj); const hay=(l.cidade+' '+l.bairro+' '+l.cnpj+' '+Object.values(l.resp).map(r=>r.pv+' '+r.gd).join(' ')+' '+(S.cache[l.cnpj]?.logradouro||'')+' '+blNome(l.cnpj)+' '+blCod(l.cnpj)+' loja '+blCod(l.cnpj)+' '+addr(l.cnpj)+' '+(b?b.nome+' '+b.cod+' '+b.end+' '+b.bairro:'')).toLowerCase();
-      if(!hay.includes(q) && !hay.replace(/[.\/-]/g,'').includes(q)) return false; }
+      if(!hay.includes(q) && !hay.replace(/[.\/-]/g,'').includes(q) && !(nTxt(S.q)&&casa(nTxt(hay),nTxt(S.q)))) return false; }
     return true; });
 }
 const sorters={
@@ -1220,7 +1227,7 @@ const fmtD = s => !s?'–' : s.length===7 ? MES[+s.slice(5,7)-1]+'/'+s.slice(2,4
 function vDate(s){ if(!s) return null; if(s.length===7) return new Date(+s.slice(0,4),+s.slice(5,7)-1,1,12); return new Date(s+'T12:00:00'); }
 function vFiltered(){ const F=V.f, q=nTxt(V.q);
   return V.res.filter(o=>{ if(F.uf.size&&!F.uf.has(o.it.uf)) return false; if(F.marca.size&&!F.marca.has(o.pm?.marca||'(fora do BI)')) return false; if(F.status.size&&!(F.status.has(o.status)||(F.status.has('setor')&&o.temSetor)||(F.status.has('distr')&&o.temDistr))) return false; if(F.orig.size&&!F.orig.has(o.it.loja)) return false; if(F.pv.size&&!F.pv.has(o.oResp?cod(o.oResp.pv):'')) return false; if(F.gd.size&&!F.gd.has(o.oResp?cod(o.oResp.gd):'')) return false;
-    if(q && !nTxt(o.it.loja+' '+o.it.prod+' '+o.cidade+' '+(o.top?o.top.l.cidade+' '+o.top.l.bairro:'')).includes(q)) return false; return true; }); }
+    if(q && !casa(nTxt(o.it.loja+' '+o.it.prod+' '+o.cidade+' '+(o.top?o.top.l.cidade+' '+o.top.l.bairro:'')),q)) return false; return true; }); }
 V.modo='item'; V.parado=[]; V.cob=[]; V.fonte='venc'; V.horP=3; V.paradoFile=''; V.cobFile='';
 const FONTE_LAB={venc:'A vencer',parado:'Sem giro',ambos:'Ambos'};
 const pkey = it => (it.cnpj||nTxt(it.loja))+'|'+nTxt(it.prod);
@@ -1770,7 +1777,7 @@ function listaItens(kind){
   return out; }
 function listaFiltrada(kind, all, semSt){ const st=L[kind], F=st.f, q=nTxt(st.q);
   return all.filter(o=>{ if(kind==='parado'&&o.saldo<st.minEst) return false; if(F.uf.size&&!F.uf.has(o.lj.uf)) return false; if(F.pv.size&&!F.pv.has(o.r.pvc)) return false; if(F.gd.size&&!F.gd.has(o.r.gdc)) return false; if(F.marca.size&&!F.marca.has(o.marca)) return false; if(!semSt&&F.st.size&&!F.st.has(o.st)) return false;
-    if(q&&!nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod).includes(q)) return false; return true; }); }
+    if(q&&!casa(nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod),q)) return false; return true; }); }
 function renderLista(kind){
   const isV=kind==='venc'; const st=L[kind];
   if(isV&&!V.rows.length) return `<div class="empty"><h2>Nenhuma planilha de produtos a vencer carregada</h2>Carregue a extração de <b>produtos a vencer</b> do portal da rede (Data Vencimento · CNPJ Loja · Nome Produto · Qtde. Saldo · Custo) pelo botão <b>Carregar planilhas</b>.</div>`;
@@ -1989,7 +1996,7 @@ function renderCob(){
   const D0=cobData(); const q=nTxt(V.cq||''); const fl=filtLoja(), porLoja=!!(V.estq&&V.estq.length);
   // com filtro de loja, só entram produtos que têm algo nas lojas do filtro
   const D=D0.filter(e=>(!G.marca.size||G.marca.has(mkProd(e.prod)))&&(!fl||(e.cob&&(e.cob.lj>0||e.cob.g30>0))||e.parUn>0||e.vUn>0||e.venda3>0));
-  const list=D.filter(e=>!q||nTxt(e.prod).includes(q));
+  const list=D.filter(e=>!q||casa(nTxt(e.prod),q));
   const sk={prod:e=>e.prod,risco:e=>e.risco,par:e=>e.parR,venc:e=>e.vR,dias:e=>e.dias??-1,est:e=>e.cob?e.cob.custo:0,cd:e=>e.cob?e.cob.cd:0,g30:e=>e.g30??-1}[V.csort]||(e=>e.risco);
   list.sort((a,b)=>{ const x=sk(a),y=sk(b); return (typeof x==='string'?x.localeCompare(y,'pt-BR'):x-y)*V.cdir; });
   const sm=f=>D.reduce((s_,e)=>s_+f(e),0);
@@ -2044,7 +2051,7 @@ function excItens(){ if(!V.estq||!V.estq.length) return null; const sig=[V.estq,
   _xiK=sig; _xi=out; return out; }
 function excFiltra(all,semSit){ const q=nTxt(X.q); return all.filter(o=>{ if(G.uf.size&&!G.uf.has(o.lj.uf)) return false; if(G.gd.size&&!G.gd.has(o.r.gdc)) return false; if(G.pv.size&&!G.pv.has(o.r.pvc)) return false; if(G.marca.size&&!G.marca.has(o.marca)) return false;
   if(!semSit){ if(X.sit==='sem3'&&!o.sem3) return false; if(X.sit==='pouco'&&o.sem3) return false; if(X.sit==='fora'&&(o.par||o.venc)) return false; }
-  if(q&&!nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod).includes(q)) return false; return true; }); }
+  if(q&&!casa(nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod),q)) return false; return true; }); }
 function renderExc(){
   if(!V.estq||!V.estq.length) return `<div class="empty"><h2>Falta o estoque por loja</h2>Carregue a planilha <b>Detalhes do estoque</b> (Estado · Cidade · ID Loja · Nome Loja · CNPJ Loja · Produto · Qtde. Estoque · Estoque Custo · Giro 30…) pelo botão <b>Carregar planilhas</b>.</div>`;
   const all=excItens(); const list=excFiltra(all); X._map=new Map(list.map(o=>[o.i,o]));
@@ -2176,7 +2183,7 @@ function giroCalc(){ const sel=grSel(); if(!sel) return null; const sig=[GH.snap
   _gcK=sig; _gc={sel,rows:out,dias}; return _gc; }
 function grFiltra(all,semSit,semRit){ const q=nTxt(Gr.q); return all.filter(o=>{ if(G.uf.size&&!G.uf.has(o.lj.uf)) return false; if(G.gd.size&&!G.gd.has(o.r.gdc)) return false; if(G.pv.size&&!G.pv.has(o.r.pvc)) return false; if(G.marca.size&&!G.marca.has(o.marca)) return false;
   if(!semSit){ if(!semRit&&Gr.rit&&o.rit!==Gr.rit) return false; const s_=Gr.sit; if(s_==='giro'&&!(o.giro>0)) return false; if(s_==='sinal'&&!(o.sinal&&o.giro>0)) return false; if(s_==='parado'&&!(o.sinal&&!(o.giro>0)&&!(o.saida>0))) return false; if(s_==='saida'&&!(o.saida>0)) return false; if(s_==='entrada'&&!(o.entrada>0)) return false; }
-  if(q&&!nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod).includes(q)) return false; return true; }); }
+  if(q&&!casa(nTxt(o.lj.nome+' '+o.lj.cidade+' '+o.prod+' '+o.r.pv+' '+o.r.gd+' '+o.lj.cod),q)) return false; return true; }); }
 const plu=(n,a,b)=>n.toLocaleString('pt-BR')+' '+(n===1?a:b);
 const RIT_LAB={acel:'Acelerou',comecou:'Começou a girar',ritmo:'No ritmo',abaixo:'Abaixo do ritmo',saida:'Saiu sem venda',parado:'Parado'}, RIT_CLS={acel:'uf',comecou:'cid',ritmo:'org',abaixo:'ouf',saida:'sem',parado:'sem'};
 const fmtEsp=v=>v==null?'–':v<1&&v>0?v.toLocaleString('pt-BR',{maximumFractionDigits:1})+' un':fmtUn(v);
@@ -2495,6 +2502,91 @@ async function exportOnde(){ const btn=document.getElementById('wexp'); const la
     baixar(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nomeArq(`Onde vende ${W.prod} ${new Date().toISOString().slice(0,10)}`)+'.xlsx'); toast('Planilha gerada');
   }catch(err){ console.error(err); toast('Não consegui gerar a exportação ('+err.message+')'); } finally{ if(btn){ btn.disabled=false; btn.textContent=lab; } } }
 
+/* ========= BUSCAR ESTOQUE: dois campos, produto e cidade (ou loja); dá para usar só um ou os dois =========
+   Fonte: Detalhes do estoque. Cidade digitada por inteiro (ou escolhida na lista) traz só ela; senão, cada palavra precisa bater com nome, código, cidade ou UF da loja.
+   Bairro, endereço, PV e GD só entram quando não há loja nem cidade com o termo, para "santa maria" ser a cidade e não o bairro. */
+const Q={p:'',c:'',sort:'tot',dir:-1,lim:300};
+const Q_FORA=new Set(['EM','DE','DO','DA','DOS','DAS','E','NA','NO','COM','QUE','TEM','LOJA','LOJAS','ESTOQUE','CIDADE']);
+const qTok=q=>nTxt(q).split(' ').filter(t=>t&&!Q_FORA.has(t));
+const casa=(txt,qn)=>qn.split(' ').every(t=>txt.includes(t));   // todas as palavras, em qualquer ordem
+let _qi=null,_qiK=null;
+function qIdx(){ const sig=[V.estq,V.rows,V.parado,CAD,SJ.agg,HM,B.rows,S.D.IQ.data.UN,S.D.IQ.data.PPP,Object.keys(CAD).length,Object.keys(S.cache).length,new Date().toDateString()]; if(_qiK&&sig.every((x,i)=>x===_qiK[i])) return _qi;
+  const lj=new Map(), pr=new Map(), its=new Map();
+  for(const r of (V.estq||[])){ if(!(r.q>0)) continue;
+    if(!pr.has(r.prod)) pr.set(r.prod,' '+nTxt(r.prod)+' ');
+    if(!lj.has(r.cnpj)){ const c=cadLj(r.cnpj)||{}, d=lojaDe({cnpj:r.cnpj,loja:r.loja||'',fil:r.id||'',uf:/^[A-Z]{2}$/.test(r.uf||'')?r.uf:'',prod:r.prod}); const rc=S.cache[r.cnpj]||{};
+      const nm=blNome(r.cnpj)||titulo(d.nome), cid=d.cidade||c.cid||rc.municipio||'', uf=(d.uf||c.uf||rc.uf||'').toUpperCase();
+      const e_=endPdv(r.cnpj)||[titulo([c.end,c.num].filter(Boolean).join(', ')),titulo(c.bai||'')].filter(Boolean).join(' · ');
+      lj.set(r.cnpj,{cn:r.cnpj,nome:nm,cod:d.cod,cidade:cid,uf,end:e_,t1:' '+nTxt([nm,r.loja,d.cod,cid].join(' '))+' ',t2:' '+nTxt([e_,c.bai].join(' '))+' '}); }
+    const k=r.cnpj+'\t'+nTxt(r.prod), o=its.get(k); if(o){ o.q+=r.q; o.ct+=r.ct||0; o.g30+=r.g30||0; } else its.set(k,{k,cn:r.cnpj,prod:r.prod,marca:mkProd(r.prod),q:r.q,ct:r.ct||0,g30:r.g30||0,par:false,val:null}); }
+  for(const p_ of V.parado){ const cn=p_.cnpj||(baseOrigem(p_)||{}).cnpj, o=its.get(cn+'\t'+nTxt(p_.prod)); if(o) o.par=true; }
+  for(const it of V.rows){ const d=diasV(it); if(d==null||!(it.saldo>0)) continue; const cn=it.cnpj||(baseOrigem(it)||{}).cnpj, o=its.get(cn+'\t'+nTxt(it.prod)); if(!o) continue;
+    if(!o.val||d<o.val.d) o.val={d,val:it.val,un:it.saldo}; else if(d===o.val.d) o.val.un+=it.saldo; }
+  _qiK=sig; return _qi={lj,pr,its:[...its.values()],r:new Map()}; }
+const qResp=(I,o)=>{ const k=o.cn+'\t'+lnProd(o.prod); let r=I.r.get(k); if(!r){ r=respLoja(o.cn,o.prod); I.r.set(k,r); } return r; };
+const qLoja=(l,t)=>/^(RS|SC|PR)$/.test(t)?l.uf===t:l.t1.includes(' '+t+(/^\d+$/.test(t)?' ':''));
+const qProd=(p_,t)=>p_.includes(' '+t);
+function qBusca(){ const I=qIdx(), rede=/^TOD[AO]( A)? REDE$/.test(nTxt(Q.c)), tp=qTok(Q.p), tc=rede?[]:qTok(Q.c); if(!tp.length&&!tc.length&&!rede) return null;
+  const deP=tp.length?I.its.filter(o=>{ const p_=I.pr.get(o.prod)||' '+nTxt(o.prod)+' '; return tp.every(t=>qProd(p_,t)); }):I.its;
+  let ok=null; if(tc.length){ const ls=[...I.lj.values()], qc=nTxt(Q.c), igual=l=>{ const c=nTxt(l.cidade); return !!c&&(c===qc||c+' '+l.uf===qc); };
+    const porT=l=>tc.every(t=>qLoja(l,t)); ok=new Set(ls.filter(ls.some(igual)?l=>igual(l)||(!l.cidade&&porT(l)):porT).map(l=>l.cn)); }
+  let tudo=ok?deP.filter(o=>ok.has(o.cn)):deP;
+  if(ok&&!ok.size) tudo=deP.filter(o=>{ const l=I.lj.get(o.cn), r=qResp(I,o), tx=l.t1+l.t2+nTxt(r.pv+' '+r.gd)+' '; return tc.every(t=>tx.includes(' '+t)); });
+  const its=tudo.filter(o=>{ if(G.marca.size&&!G.marca.has(o.marca)) return false; if(G.uf.size&&!G.uf.has(I.lj.get(o.cn).uf)) return false;
+    if(G.gd.size||G.pv.size){ const r=qResp(I,o); if(G.gd.size&&!G.gd.has(r.gdc)) return false; if(G.pv.size&&!G.pv.has(r.pvc)) return false; } return true; });
+  const m=new Map(); for(const o of its){ let g=m.get(o.cn); if(!g){ g={l:I.lj.get(o.cn),its:[],tot:0,ct:0,g30:0,val:1e9}; m.set(o.cn,g); } g.its.push(o); g.tot+=o.q; g.ct+=o.ct; g.g30+=o.g30; if(o.val) g.val=Math.min(g.val,o.val.d); }
+  const sk={loja:g=>g.l.nome,tot:g=>g.tot,ct:g=>g.ct,g30:g=>g.g30,val:g=>g.val}[Q.sort]||(g=>g.tot);
+  const gs=[...m.values()].sort((a,b)=>{ const x=sk(a),y=sk(b); return (typeof x==='string'?x.localeCompare(y,'pt-BR',{numeric:true}):x-y)*Q.dir||b.tot-a.tot||a.l.nome.localeCompare(b.l.nome,'pt-BR',{numeric:true}); });
+  for(const g of gs) g.its.sort((a,b)=>b.q-a.q||a.prod.localeCompare(b.prod,'pt-BR'));
+  return {I,gs,its,fora:new Set(tudo.map(o=>o.cn)).size-gs.length,semP:!deP.length,semC:!!ok&&!ok.size&&!tudo.length}; }
+// os campos ficam fixos na tela e só o resultado é refeito ao digitar, para a lista de sugestões não fechar
+function renderBusca(){
+  if(!V.estq||!V.estq.length) return `<div class="empty"><h2>Falta o estoque por loja</h2>Carregue a planilha <b>Detalhes do estoque</b> pelo botão <b>Carregar planilhas</b>.</div>`;
+  const I=qIdx(); const ps=[...new Set([...I.its.map(o=>o.marca),...I.pr.keys()])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const cs=[...new Set([...I.lj.values()].filter(l=>l.cidade).map(l=>titulo(l.cidade)+(l.uf?'/'+l.uf:'')))].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const op=a=>a.map(x=>`<option value="${esc(x)}">`).join('');
+  return `<div class="tb"><input type="search" id="bq" class="bq" list="bqL" placeholder="Produto" aria-label="Produto" autocomplete="off" value="${esc(Q.p)}"><datalist id="bqL">${op(ps)}</datalist>
+    <input type="search" id="bc" class="bq" list="bcL" placeholder="Toda a rede, ou cidade / loja" title="vazio = toda a rede" aria-label="Cidade ou loja; vazio busca em toda a rede" autocomplete="off" value="${esc(Q.c)}"><datalist id="bcL">${op(['Toda a rede',...cs])}</datalist><span class="sp"></span><button class="btn pri" id="bexp">Exportar</button></div><div id="bres">${buscaRes()}</div>`; }
+function buscaRes(){ const R=qBusca();
+  if(!R) return `<div class="empty"><h2>Busque por produto, por cidade ou pelos dois</h2>Só o produto busca em toda a rede. Só a cidade mostra tudo o que as lojas dela têm em estoque.</div>`;
+  if(!R.gs.length) return `<div class="empty">${R.fora?`<h2>Escondido pelos filtros</h2>${plu(R.fora,'loja tem','lojas têm')} estoque para esta busca, mas fora dos filtros ativos.<br><button class="btn pri" id="bclr" style="margin-top:14px">Limpar filtros</button>`
+      :`<h2>Nenhuma loja com estoque</h2>${R.semP?`Não achei o produto <b>${esc(Q.p)}</b> no estoque das lojas. Confira a grafia.`:R.semC?`Não achei <b>${esc(Q.c)}</b> entre as cidades e lojas com estoque. Confira a grafia.`:`Nenhuma loja de <b>${esc(Q.c)}</b> tem <b>${esc(Q.p)}</b> em estoque.`}`}</div>`;
+  const un=R.its.reduce((a,o)=>a+o.q,0), ct=R.its.reduce((a,o)=>a+o.ct,0), prods=new Set(R.its.map(o=>o.prod)).size, temV=V.rows.length>0;
+  const kp=`<div class="kpis"><div class="kpi"><div class="l">Lojas com estoque</div><div class="v">${plu(R.gs.length,'loja','lojas')}</div>${R.fora?`<div class="d">mais ${plu(R.fora,'loja','lojas')} fora dos filtros ativos</div>`:''}</div>
+    <div class="kpi"><div class="l">Estoque</div><div class="v">${fmtUn(un)}</div><div class="d">${plu(prods,'apresentação','apresentações')}</div></div>
+    <div class="kpi"><div class="l">Valor a custo</div><div class="v">${fmtR(ct,'PPP')}</div></div></div>`;
+  const th=(k,l,r,tt)=>`<th class="${r?'r ':''}${Q.sort===k?'sorted':''}" data-bsort="${k}"${tt?` title="${tt}"`:''}>${l}${Q.sort===k?(Q.dir<0?' ▼':' ▲'):''}</th>`;
+  let n=0, vis=0; const rows=[];
+  for(const g of R.gs){ if(n>=Q.lim) break; vis++; const l=g.l, s_=g.its.length;
+    g.its.forEach((o,i)=>{ n++; const v=o.val, r=qResp(R.I,o);
+      rows.push(`<tr class="row${i===s_-1?' fim':''}" data-bi="${esc(o.k)}">${i?'':`<td class="bl" rowspan="${s_}">${dot(l.cn)}<b>${esc(l.nome)}</b>${l.cod?`<span class="cod">loja ${esc(l.cod)}</span>`:''}<span class="sub">${esc([l.cidade&&titulo(l.cidade)+(l.uf?'/'+l.uf:''),l.end].filter(Boolean).join(' · ')||l.uf)}</span>${s_>1?`<span class="sub">total <b>${fmtUn(g.tot)}</b></span>`:''}</td>`}
+        <td class="pr-n">${esc(o.prod)}${o.par?'<span class="sub neg">sem giro há 90 dias</span>':''}</td>
+        <td class="r"><b>${fmtUn(o.q)}</b></td><td class="r">${fmtUn(o.g30)}</td>
+        ${temV?`<td class="r">${v?`<span class="${v.d<=V.prazo?'neg':''}">${fmtD(v.val)}</span><span class="sub">${fmtUn(v.un)}${v.d<0?' · vencido':v.d<=V.prazo?' · em '+plu(v.d,'dia','dias'):''}</span>`:'–'}</td>`:''}
+        <td class="r">${o.ct?fmtR(o.ct,'PPP'):'–'}</td><td>${pvCel(r)}</td></tr>`); }); }
+  return `${kp}<div class="card tbl busca"><table>
+    <thead><tr>${th('loja','Loja')}<th>Produto</th>${th('tot','Estoque',1,'ordena pelo total da loja')}${th('g30','Venda 30 dias',1,'giro 30 da planilha de estoque')}${temV?th('val','Validade mais próxima',1,'pela planilha de produtos a vencer'):''}${th('ct','Valor',1,'estoque a custo')}<th>PV</th></tr></thead>
+    <tbody>${rows.join('')}</tbody></table>
+    ${vis<R.gs.length?`<div class="mais"><button class="btn" id="bmais">Mostrar mais lojas (${plu(R.gs.length-vis,'restante','restantes')})</button></div>`:''}
+    <div class="foot"><span>${plu(R.gs.length,'loja','lojas')}</span>${aj(`Só lojas com unidades em estoque; os CDs ficam de fora · ${esc(V.estqFile)} · no campo da cidade dá para buscar também por nome ou código da loja, UF, bairro ou PV · clique na linha para ver em <b>Onde vende</b> as lojas que mais vendem o produto`)}</div></div>`; }
+function bindBusca(){ const $=s=>document.querySelector(s);
+  for(const [id,k] of [['#bq','p'],['#bc','c']]){ const q=$(id); if(q) q.addEventListener('input',e=>{ Q[k]=e.target.value; Q.lim=300; $('#bres').innerHTML=buscaRes(); bindBuscaRes(); }); }
+  const ex=$('#bexp'); if(ex) ex.onclick=exportBusca; bindBuscaRes(); }
+function bindBuscaRes(){ const $=s=>document.querySelector(s); const ex=$('#bexp'); if(ex) ex.disabled=!$('#bres .busca');
+  document.querySelectorAll('th[data-bsort]').forEach(h=>h.onclick=()=>{ const k=h.dataset.bsort; if(Q.sort===k) Q.dir*=-1; else { Q.sort=k; Q.dir=(k==='loja'||k==='val')?1:-1; } render(); });
+  document.querySelectorAll('tr.row[data-bi]').forEach(r=>r.onclick=()=>{ const o=qIdx().its.find(x=>x.k===r.dataset.bi); if(o) abrirOnde(o.prod,o.cn); });
+  const m=$('#bmais'); if(m) m.onclick=()=>{ Q.lim+=300; render(); };
+  const c=$('#bclr'); if(c) c.onclick=()=>{ for(const k in G) G[k].clear(); render(); };
+}
+async function exportBusca(){ const btn=document.getElementById('bexp'); if(btn){ btn.disabled=true; btn.textContent='Gerando…'; }
+  try{ const ExcelJS=await loadExcelJS(); const R=qBusca(); if(!R||!R.gs.length) return; const list=R.gs.flatMap(g=>g.its.map(o=>({o,l:g.l,r:qResp(R.I,o)})));
+    const g=[{t:'LOJA',bg:XC.org,tc:XC.orgT,cols:[{h:'Cód.',v:x=>+x.l.cod||x.l.cod||''},{h:'Loja',b:1,v:x=>x.l.nome},{h:'Cidade/UF',v:x=>cidUF(x.l.cidade,x.l.uf)},{h:'Endereço',v:x=>x.l.end}]},
+      {t:'ESTOQUE',bg:XC.qtd,tc:XC.qtdT,cols:[{h:'Produto',b:1,v:x=>x.o.prod},{h:'Estoque',fmt:XF.un,b:1,v:x=>x.o.q},{h:'Venda 30 dias',fmt:XF.un,v:x=>x.o.g30},{h:'Validade mais próxima',v:x=>x.o.val?fmtD(x.o.val.val):''},{h:'Valor a custo',fmt:XF.rs,v:x=>Math.round(x.o.ct*100)/100}]},
+      {t:'RESPONSÁVEL',bg:XC.prd,tc:XC.mut,cols:[{h:'PV',v:x=>x.r.pv+(x.r.est?' (estimado)':'')}]}];
+    const wb=new ExcelJS.Workbook(); xSheet(wb,'Estoque',g,list,{fixas:2,bloco:x=>x.l.cn,grupo:x=>x.l.cn,total:somaCols(['Estoque','Venda 30 dias','Valor a custo'])});
+    baixar(new Blob([await wb.xlsx.writeBuffer()],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),nomeArq(`Estoque ${[Q.p,Q.c].filter(Boolean).join(' ').replace(/\//g,' ')} ${new Date().toISOString().slice(0,10)}`)+'.xlsx'); toast('Planilha gerada');
+  }catch(err){ console.error(err); toast('Não consegui gerar a exportação ('+err.message+')'); } finally{ if(btn){ btn.disabled=false; btn.textContent='Exportar'; } } }
+
 /* ========= multisseleção ========= */
 // opts: [valor, rótulo, detalhe]
 const fset = k => k.startsWith('w_') ? W.f[k.slice(2)] : k.startsWith('lst_') ? L[k.split('_')[1]].f[k.split('_')[2]] : k.startsWith('v_') ? V.f[k.slice(2)] : S.f[k];
@@ -2504,7 +2596,7 @@ function msel(k, titulo_, plural, opts){
   else if(sel.size===1){ const o=opts.find(o=>sel.has(o[0])); lab=o?o[1]:[...sel][0]; }
   else lab=`${sel.size} ${plural}`;
   let panel='';
-  if(open){ const q=S.msQ.toLowerCase(); const vis=opts.filter(o=>!q||(o[1]+' '+(o[2]||'')+' '+o[0]).toLowerCase().includes(q));
+  if(open){ const q=nTxt(S.msQ); const vis=opts.filter(o=>!q||casa(nTxt(o[1]+' '+(o[2]||'')+' '+o[0]),q));
     panel=`<div class="ms-pan"><input type="search" id="msq" placeholder="Filtrar ${plural}…" value="${esc(S.msQ)}">
       <div class="ms-act"><button data-msall="1">Marcar ${q?'visíveis':'todos'} (${vis.length})</button><button data-msnone="1">Limpar</button></div>
       <div class="ms-list">${vis.map(o=>`<label class="ms-opt"><input type="checkbox" data-msv="${esc(o[0])}" ${sel.has(o[0])?'checked':''}><span>${esc(o[1])}</span>${o[2]?`<em>${esc(o[2])}</em>`:''}</label>`).join('')||'<div class="mini" style="padding:8px">nada encontrado</div>'}</div>
